@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 
 SR = 48000
+STING_BOOST = 1.6  # stings sit in silence, so they play a bit above the bed
 _RNG = np.random.default_rng(11)
 
 
@@ -280,10 +281,12 @@ def _load_wav(p: Path) -> np.ndarray:
 
 def mix(events: list[tuple[float, str]], duration: float, out: Path,
         sfx_dir: Path | None = None, voices: list[tuple[float, str, float]] = (),
-        music: float = 0.0) -> Path:
+        music: float = 0.0, score: list = ()) -> Path:
     """Place each (time, name) sound on a timeline and write a 16-bit stereo wav.
     voices: (time, audio file, gain) dialogue clips. With voices, SFX drop to 60%
-    and the music bed (music = its level, 0 = none) ducks to 40% under every line."""
+    and the music (music = its level, 0 = none) ducks to 40% under every line.
+    score: chibi.nhac Cue/Sting list; without it the music is the plain music_bed loop.
+    Stings are not ducked (they belong in the gaps between lines)."""
     track = np.zeros(int((duration + 2) * SR))
     sfx_gain = 0.6 if voices else 1.0
     for t, name in events:
@@ -306,7 +309,12 @@ def mix(events: list[tuple[float, str]], duration: float, out: Path,
         duck[max(0, i - SR // 10):end + SR // 5] = 0.4
     if music > 0:
         duck = np.convolve(duck, np.ones(SR // 10) / (SR // 10), mode="same")  # soft duck edges
-        track += music_bed(duration)[: len(track)] * music * duck
+        if score:
+            from .nhac import render as render_score
+            bed, stings = render_score(list(score), duration)
+            track += bed[: len(track)] * music * duck + stings[: len(track)] * music * STING_BOOST
+        else:
+            track += music_bed(duration)[: len(track)] * music * duck
     track = np.tanh(track * 1.2) * 0.8  # soft limiter
     track = track[: int(duration * SR)]
     pcm = (np.repeat(track[:, None], 2, axis=1) * 32767).astype(np.int16)

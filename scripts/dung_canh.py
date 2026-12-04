@@ -57,6 +57,28 @@ def _render_one(job: tuple[int, float, str, float]) -> int:
     return i
 
 
+def mix_scene(scene: Scene, wav: Path, sfx_dir: Path | None) -> Path:
+    return audio.mix([(e.t, e.name) for e in scene.sound_events()], scene.duration, wav, sfx_dir,
+                     voices=[(v.t, v.path, v.gain) for v in scene.voices], music=scene.music,
+                     score=scene.score)
+
+
+def remix_audio(scene: Scene, out: Path, sfx_dir: Path | None) -> None:
+    """Swap only the soundtrack of an already rendered video (music / voice changes)."""
+    if not out.exists():
+        raise SystemExit(f"--audio-only cần video đã render sẵn ở {out}")
+    tmp = Path(tempfile.mkdtemp(prefix="chibi_audio_"))
+    try:
+        wav = mix_scene(scene, tmp / "mix.wav", sfx_dir)
+        new = tmp / out.name
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(out), "-i", str(wav), "-map", "0:v",
+                        "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest",
+                        str(new)], check=True)
+        shutil.move(str(new), str(out))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def render_video(scene: Scene, scene_path: Path, out: Path, workers: int, scale: float,
                  sfx_dir: Path | None) -> None:
     times = frame_times(scene)
@@ -70,9 +92,7 @@ def render_video(scene: Scene, scene_path: Path, out: Path, workers: int, scale:
                 if k % 48 == 0:
                     print(f"  khung {k}/{len(jobs)}", flush=True)
         print(f"  đã vẽ {len(jobs)} khung trong {time.time() - t0:.0f}s")
-        wav = audio.mix([(e.t, e.name) for e in scene.sound_events()], scene.duration,
-                        tmp / "sfx.wav", sfx_dir,
-                        voices=[(v.t, v.path, v.gain) for v in scene.voices], music=scene.music)
+        wav = mix_scene(scene, tmp / "sfx.wav", sfx_dir)
         out.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(scene.fps),
                         "-i", str(tmp / "%05d.png"), "-i", str(wav),
@@ -106,6 +126,8 @@ def main() -> int:
     ap.add_argument("--workers", type=int, default=max(1, mp.cpu_count() - 1))
     ap.add_argument("--scale", type=float, default=1.0, help="0.5 = 960x540 preview")
     ap.add_argument("--sfx-dir", type=Path, help="folder of <name>.wav to replace synth SFX")
+    ap.add_argument("--audio-only", action="store_true",
+                    help="keep the frames of --out, re-mix only the soundtrack (music/voice edits)")
     args = ap.parse_args()
 
     scene = load_scene(args.scene)
@@ -120,7 +142,10 @@ def main() -> int:
         dump_stills(scene, [float(s) for s in args.stills.split(",")], args.out_dir)
     if args.hits:
         dump_stills(scene, hit_times(scene), args.out_dir)
-    if args.out:
+    if args.out and args.audio_only:
+        remix_audio(scene, args.out, args.sfx_dir)
+        print("đã thay âm thanh:", args.out)
+    elif args.out:
         render_video(scene, args.scene, args.out, args.workers, args.scale, args.sfx_dir)
         print("video:", args.out)
     return 0

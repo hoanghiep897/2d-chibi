@@ -50,7 +50,49 @@ Mặt nạ kín (Doom, Iron Man đội mũ) thì không thấy miệng, chỉ c�
 
 Âm thanh khi có thoại:
 - SFX giảm còn 60%.
-- `music` là mức nhạc nền tổng hợp (khoảng 0,3–0,4). Nhạc tự hạ còn 40% dưới mỗi câu thoại.
+- `music` là mức nhạc (khoảng 0,3–0,4). Nhạc tự hạ còn 40% dưới mỗi câu thoại.
+
+### Nhạc theo cảnh: `chibi/nhac.py`
+
+Một vòng nhạc chạy suốt phim nghe lạc lõng với phim hài (người dùng đã chê). Viết bảng nhạc
+`SCORE` bám từng nhịp truyện, rồi truyền `Scene(..., music=0.35, score=SCORE)`:
+
+```python
+from chibi.nhac import Cue, Sting
+SCORE = [Cue(0.0, 2.7, "mystery"), Sting(2.4, "reveal"),   # cổng mở, tháo mặt nạ
+         Cue(3.1, 5.2, "sneaky"), Sting(7.0, "boing"),      # sau câu "It's Iron Man!"
+         Sting(23.9, "crickets", 0.45),                     # khoảng lặng ngượng
+         Sting(46.6, "comic_drop"), Sting(57.35, "button")]
+```
+
+| Kiểu nhạc (`Cue`) | Dùng khi |
+|---|---|
+| `mystery` | mở đầu bí ẩn, cổng không gian, nhân vật lạ xuất hiện |
+| `sneaky` | rón rén, khó xử, nhân vật đang tính toán |
+| `bouncy` | vui nhộn kiểu sitcom, đi lại, cảnh chuyển |
+| `tension` | dồn dập trước một cú (Doom với lấy điện thoại) |
+| `heroic` | siêu anh hùng đáp xuống; đặt Cue sớm 0,36 s để hợp âm rơi đúng lúc chạm đất |
+
+| Tiếng nhấn (`Sting`) | Dùng khi |
+|---|---|
+| `reveal` | "dun dun DUNNN" lộ mặt; nốt dài vào ở 0,62 s |
+| `hit` | câu tự xưng oai, cú chốt mạnh |
+| `boing` | ngớ người, nhầm lẫn |
+| `rimshot` | "ba-dum-tss" sau câu đùa |
+| `comic_drop` | kèn buồn khi ai đó bị quê |
+| `crickets` | khoảng lặng ngượng ngùng, không có nhạc |
+| `riser` | dồn lên trong 0,8 s, đặt trước cú đáp đất |
+| `button` | "ta-da" kết phim |
+
+Luật dựng:
+- Câu chốt nói trên nền im lặng: không đặt Cue đè lên câu chốt. Đặt Sting ngay SAU câu, cách 0,1 s.
+- Sting không bị hạ dưới thoại. Đừng đặt Sting trong lúc đang có người nói.
+- Phải có vài nhịp không nhạc. Nhưng đừng để im lặng tuyệt đối quá 2 s: trên điện thoại nghe
+  như lỗi tiếng, nên lấp bằng `crickets` hoặc SFX.
+- Các Cue tự cân theo độ to trung bình (RMS), nên `level` chỉ dùng để chỉnh nhẹ (0,6–1,2).
+- Sửa nhạc không cần vẽ lại hình: `dung_canh.py <cảnh> --out <video.mp4> --audio-only` (khoảng 5 s).
+- Không nghe được thì đo: `volumedetect` từng đoạn. Thoại cao hơn nhạc ít nhất 5 dB, và không
+  có giây nào -91 dB ngoài chủ ý.
 
 ## 4. Cắt cảnh, bàn ghế, cảnh cận
 

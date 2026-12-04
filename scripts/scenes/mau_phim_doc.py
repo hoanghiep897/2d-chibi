@@ -6,8 +6,10 @@ The voice clips are not shipped with the skill. Put your own wav files in a
 
 Seven beats: portal + unmask, mistaken identity, the phone zap, the real Iron Man,
 the autograph table (Decor), and a full-screen photo insert (screen Decor).
+The score (SCORE) follows the beats and drops out for the punchlines.
 """
 
+import os
 from dataclasses import replace
 from pathlib import Path
 
@@ -17,12 +19,11 @@ from chibi.cast.doi_thuong import KID, MUM
 from chibi.cast.marvel import DOCTOR_DOOM, DOOM_UNMASKED, IRON_MAN_ARMOR, THOR_PHONE
 from chibi.character import Pose, draw
 from chibi.loi_thoai import add_line
+from chibi.nhac import Cue, Sting
 from chibi.motion import (Appear, DropIn, Effect, Expr, LiftOff, Nod, Reach, Scribble, SetAlt,
                           SetPose, Startle, Turn, Unmask, Vanish, Walk)
 from chibi.scene import Actor, CamKey, Decor, Scene, Title
 from chibi.svg import circle, group, n, path, rect, text
-
-import os
 
 HERE = Path(__file__).resolve().parent
 VOICE = Path(os.environ.get("VOICE", HERE / "voice"))
@@ -98,6 +99,30 @@ def photo_closeup(scene: Scene, t: float) -> str:
     photo = group(card + portrait + printed + strike + signed,
                   f"translate({n(W / 2)} {n(H * 0.42)}) rotate(-3) scale({n(zoom)})")
     return table + photo
+
+
+# ── Music: follows the beats, drops out for the punchlines ─────────────────
+
+SCORE = [
+    Cue(0.0, 2.7, "mystery"), Sting(2.4, "reveal"),                 # portal, unmask (DUNNN on the face)
+    Cue(3.1, 5.2, "sneaky"),                                         # the kid wanders in
+    Sting(7.0, "boing"),                                             # after "It's Iron Man!"
+    Cue(7.4, 10.1, "sneaky", 0.8),
+    Sting(12.75, "hit", 0.8),                                        # after "I am... Doctor Doom."
+    Cue(13.0, 14.3, "bouncy", 1.1), Sting(14.2, "riser", 0.7),            # they walk off, Thor incoming
+    Cue(15.4, 16.6, "heroic"),                                       # chord lands with Thor
+    Cue(18.8, 20.5, "sneaky", 0.8), Cue(20.5, 23.3, "tension"),      # Doom eyes the phone
+    Sting(23.9, "crickets", 0.45),                                  # no music: the dead phone + crickets
+    Sting(29.05, "rimshot"),                                         # after "Yep. That's Tony."
+    Sting(30.2, "riser", 0.7), Cue(31.4, 34.0, "heroic"),            # Iron Man lands
+    Cue(34.2, 37.1, "sneaky", 0.8),
+    Sting(38.5, "hit", 0.6),                                         # after "That is Iron Man."
+    Cue(39.0, 43.2, "bouncy", 1.1),                                  # the kid goes over
+    Sting(46.6, "comic_drop"),                                       # after "...dress up for photos?"
+    Cue(49.0, 53.8, "bouncy", 1.0),                                  # autograph table
+    # 54.0 - 57.3: photo close-up, the kid's line plays on silence
+    Sting(57.35, "button"), Cue(57.9, END, "bouncy", 0.6),
+]
 
 
 # ── The film ────────────────────────────────────────────────────────────────
@@ -193,5 +218,5 @@ def build() -> Scene:
     return Scene(duration=END, background=plaza,
                  actors=[doom, kid, mum, thor, iron, doom_t, kid_t, mum_t],
                  cam_keys=cams, titles=[Title(0.3, 4.3, "THAT'S NOT\nIRON MAN")],
-                 captions=caps, voices=voices, decor=decor, music=0.35,
+                 captions=caps, voices=voices, decor=decor, music=0.35, score=SCORE,
                  width=W, height=H, d_px=D_PX, ground_at=GROUND, caption_y=0.83)

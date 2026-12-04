@@ -114,3 +114,9 @@ Các lỗi đánh dấu [video] là bài học từ video gốc; [demo] là lỗ
 - **Sửa:** cắt bằng bộ lọc đã giải mã: `-af "atrim=start=S:end=E,asetpts=PTS-STARTPTS"`.
   `add_line` giờ báo lỗi nếu clip có đỉnh dưới khoảng -40 dBFS. Sau khi render, đo
   `volumedetect` từng câu, đừng chỉ đo cả bài.
+
+### 22. Nhạc nền "không hợp" phim hài [phim]
+- **Triệu chứng:** người dùng chê nhạc. Một vòng gảy đàn vui chạy suốt 60 s, không đổi theo cảnh.
+- **Nguyên nhân:** nhạc không bám nhịp truyện; câu chốt bị nhạc đè, không có chỗ lặng.
+- **Sửa:** dùng `chibi/nhac.py`: Cue theo từng nhịp, Sting sau câu chốt, vài khoảng không nhạc.
+  Cân Cue theo RMS chứ không theo đỉnh (chuẩn theo đỉnh làm nhạc gảy nhỏ hơn tiếng trầm ~8 dB).

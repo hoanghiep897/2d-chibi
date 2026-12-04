@@ -68,7 +68,8 @@ nền → bóng, vệt tốc độ, bóng mờ → áo choàng, tay sau → thâ
 
 Tổng hợp bằng numpy: `whoosh punch smash thud land jump poof thunder startle pop`,
 thêm cho chiêu riêng: `laser charge zap clang thwip snap magic portal rumble crumble whip heat step scribble`,
-cùng `music_bed` (nhạc nền tổng hợp, tự hạ dưới thoại).
+cùng `music_bed` (vòng nhạc nền đơn giản, tự hạ dưới thoại). Phim có cốt truyện thì dùng
+nhạc theo cảnh `chibi/nhac.py` (`Cue`/`Sting`, xem `phim-ngan.md`).
 Động tác tự đặt tiếng đúng khung va chạm. Muốn tiếng thật: để `<tên>.wav` vào một thư mục
 và chạy `dung_canh.py ... --sfx-dir <thư-mục>`, nhớ ghi nguồn nếu giấy phép yêu cầu.
 Âm thanh tổng hợp nghe khá "game"; cần tiếng đã tai hơn thì tự tuyển thêm.

@@ -119,7 +119,8 @@ class Scene:
     captions: list[Caption] = field(default_factory=list)
     voices: list[Voice] = field(default_factory=list)
     decor: list[Decor] = field(default_factory=list)
-    music: float = 0.0        # level of the synthesised music bed, 0 = none
+    music: float = 0.0        # music level, 0 = none (plain loop, or `score` when given)
+    score: list = field(default_factory=list)  # chibi.nhac Cue/Sting: music that follows the story
     caption_y: float = 0.8    # subtitle line, fraction of screen height
     width: int = 1920
     height: int = 1080
