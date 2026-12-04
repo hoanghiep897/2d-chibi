@@ -52,10 +52,15 @@ Mặt nạ kín (Doom, Iron Man đội mũ) thì không thấy miệng, chỉ c�
 - SFX giảm còn 60%.
 - `music` là mức nhạc (khoảng 0,3–0,4). Nhạc tự hạ còn 40% dưới mỗi câu thoại.
 
-### Nhạc theo cảnh: `chibi/nhac.py`
+### Nhạc: mặc định không có
 
-Một vòng nhạc chạy suốt phim nghe lạc lõng với phim hài (người dùng đã chê). Viết bảng nhạc
-`SCORE` bám từng nhịp truyện, rồi truyền `Scene(..., music=0.35, score=SCORE)`:
+Với phim thoại hài, người dùng đã chê cả vòng nhạc chạy suốt lẫn nhạc theo cảnh, và chọn
+**bỏ nhạc nền**: chỉ giữ giọng nói và tiếng động (`music=0`, không `score`). Chỉ thêm nhạc khi
+người dùng yêu cầu, và hỏi trước họ muốn kiểu gì (hoặc xin file mp3 của họ).
+
+### Nhạc theo cảnh (chỉ khi được yêu cầu): `chibi/nhac.py`
+
+Viết bảng nhạc `SCORE` bám từng nhịp truyện, rồi truyền `Scene(..., music=0.35, score=SCORE)`:
 
 ```python
 from chibi.nhac import Cue, Sting
@@ -93,6 +98,26 @@ Luật dựng:
 - Sửa nhạc không cần vẽ lại hình: `dung_canh.py <cảnh> --out <video.mp4> --audio-only` (khoảng 5 s).
 - Không nghe được thì đo: `volumedetect` từng đoạn. Thoại cao hơn nhạc ít nhất 5 dB, và không
   có giây nào -91 dB ngoài chủ ý.
+
+### Bỏ khoảng chờ: `chibi/nhip.py`
+
+Phim dựng thoáng tay dễ có những đoạn 1–3 s hai nhân vật đứng nhìn nhau (người dùng đã chê).
+Viết thời gian thoáng, rồi cuối `build()`:
+
+```python
+draft = Scene(...)
+return tighten_auto(draft, lead=0.4, min_len=0.8)
+```
+- "Bận" là khi: có thoại, có nhân vật đổi trạng thái (đi, quay, đổi mặt, giơ tay), có hiệu ứng
+  hoặc rung khung, hoặc camera lia/zoom rõ. Thở nhẹ và camera trôi chậm thì không tính.
+- Mỗi khoảng lặng từ `min_len` trở lên bị cắt, giữ `lead` giây sau thay đổi cuối (để kịp thấy
+  phản ứng) và 0,17 s trước việc tiếp theo. Cuối phim giữ `end_hold` = 1,2 s sau việc cuối.
+- Không bao giờ cắt giữa câu thoại (báo lỗi). Decor vẫn nhận thời gian cũ, nên hoạt ảnh riêng
+  của nó không lệch.
+- Xem trước sẽ cắt gì: `find_idle(draft)` và `plan_cuts(draft, lead=0.4, min_len=0.8)`.
+- Sau khi cắt, thời gian trong file cảnh là thời gian nháp; thời gian thật trong video ngắn hơn.
+  Soi khung ở các chỗ nối (`TimeMap(cuts)(a)` cho biết chỗ nối nằm ở giây nào trong video).
+- Phim mẫu: 60 s nháp → 50,2 s, bỏ 9,8 s chờ ở 10 chỗ.
 
 ## 4. Cắt cảnh, bàn ghế, cảnh cận
 

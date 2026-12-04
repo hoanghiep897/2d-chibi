@@ -53,7 +53,11 @@ Cần: Python 3.10+, `pip install cairosvg pillow numpy`, `brew install cairo`, 
    - thoại: `add_line(...)`;
    - bàn, biển, cảnh cận: `Decor`;
    - khung dọc: `width=1080, height=1920`.
-5. Soi khung từng nhịp, render, kiểm tra bằng `ffprobe` và bảng khung rồi mới bàn giao.
+5. Mặc định KHÔNG có nhạc nền (người dùng đã chê cả vòng nhạc lẫn nhạc theo cảnh): `music=0`.
+   Chỉ thêm `chibi/nhac.py` khi được yêu cầu.
+6. Bỏ khoảng chờ: dựng thoáng rồi `return tighten_auto(draft, lead=0.4, min_len=0.8)` (`chibi/nhip.py`)
+   để cắt các đoạn nhân vật đứng nhìn nhau, mỗi phản ứng còn 0,4 s.
+7. Soi khung từng nhịp và từng chỗ nối, render, kiểm tra bằng `ffprobe` và bảng khung rồi mới bàn giao.
 
 ## Bắt buộc
 
@@ -81,6 +85,7 @@ Cần: Python 3.10+, `pip install cairosvg pillow numpy`, `brew install cairo`, 
 | `scripts/chibi/scene.py` | cảnh, camera, ghép lớp; `Caption` phụ đề, `Voice` lồng tiếng, `Decor` bàn ghế / cảnh cận |
 | `scripts/chibi/loi_thoai.py` | `add_line`: thoại = miệng mấp máy + giọng + phụ đề |
 | `scripts/chibi/audio.py` | tiếng động tổng hợp, nhạc nền, trộn thoại (tự hạ nhạc dưới thoại) |
+| `scripts/chibi/nhip.py` | tìm và cắt khoảng chờ (không ai nói, không ai cử động) |
 | `scripts/chibi/nhac.py` | nhạc theo cảnh cho phim: đoạn nhạc `Cue` + tiếng nhấn `Sting` (rimshot, kèn buồn...) |
 | `scripts/chibi/kiem_tra.py` | tự kiểm tra các lỗi trong sổ lỗi |
 | `scripts/xuat_nhan_vat.py` | xuất bảng biểu cảm + dàn nhân vật |

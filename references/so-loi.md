@@ -118,5 +118,12 @@ Các lỗi đánh dấu [video] là bài học từ video gốc; [demo] là lỗ
 ### 22. Nhạc nền "không hợp" phim hài [phim]
 - **Triệu chứng:** người dùng chê nhạc. Một vòng gảy đàn vui chạy suốt 60 s, không đổi theo cảnh.
 - **Nguyên nhân:** nhạc không bám nhịp truyện; câu chốt bị nhạc đè, không có chỗ lặng.
-- **Sửa:** dùng `chibi/nhac.py`: Cue theo từng nhịp, Sting sau câu chốt, vài khoảng không nhạc.
-  Cân Cue theo RMS chứ không theo đỉnh (chuẩn theo đỉnh làm nhạc gảy nhỏ hơn tiếng trầm ~8 dB).
+- **Sửa (lần 1):** dùng `chibi/nhac.py`: Cue theo từng nhịp, Sting sau câu chốt. Cân Cue theo RMS
+  chứ không theo đỉnh (chuẩn theo đỉnh làm nhạc gảy nhỏ hơn tiếng trầm ~8 dB).
+- **Kết quả:** người dùng vẫn thấy không hay và chọn bỏ hẳn nhạc. Phim thoại mặc định `music=0`.
+
+### 23. Nhiều đoạn hai nhân vật đứng nhìn nhau 1–3 s [phim]
+- **Triệu chứng:** người dùng thấy phim chậm, chờ đợi giữa các câu.
+- **Nguyên nhân:** dựng thời gian bằng tay theo kịch bản 60 s, chừa khoảng trống quanh mỗi câu.
+- **Sửa:** `tighten_auto(draft, lead=0.4, min_len=0.8)` (`chibi/nhip.py`). Camera trôi chậm
+  không được tính là "bận", nếu không các khoảng chờ trong cảnh rộng không bị phát hiện.
