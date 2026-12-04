@@ -64,7 +64,7 @@ nền → bóng, vệt tốc độ, bóng mờ → áo choàng, tay sau → thâ
 ## Âm thanh (`chibi/audio.py`)
 
 Tổng hợp bằng numpy: `whoosh punch smash thud land jump poof thunder startle pop`,
-thêm cho chiêu riêng: `laser charge zap clang thwip snap magic portal rumble crumble`.
+thêm cho chiêu riêng: `laser charge zap clang thwip snap magic portal rumble crumble whip heat`.
 Động tác tự đặt tiếng đúng khung va chạm. Muốn tiếng thật: để `<tên>.wav` vào một thư mục
 và chạy `dung_canh.py ... --sfx-dir <thư-mục>`, nhớ ghi nguồn nếu giấy phép yêu cầu.
 Âm thanh tổng hợp nghe khá "game"; cần tiếng đã tai hơn thì tự tuyển thêm.
@@ -86,16 +86,24 @@ Mỗi chiêu có thuộc tính **`.hit`** = giây trúng đích: cho đối th�
 | Black Widow | `WidowBite(t, to_x)` | tia điện vàng zig-zag, ZZZT! |
 | Thanos | `Snap(t)` + mục tiêu `Dissolve(t)` | TÁCH!, chớp trắng; mục tiêu tan thành vảy bay đi |
 | Doctor Strange | `MagicShield(t)`, `PortalStep(t, to_x)` | khiên mandala cam xoay; cổng tia lửa, bước qua hiện ra chỗ khác |
+| Superman | `HeatVision(t, to_x)`, `FlyingPunch(t, dx)` | hai tia đỏ từ mắt, XÈO!; bay lên lao ngang đấm, BỐP! |
+| Batman | `BatarangThrow(t, to_x)`, `PoofOut`/`PoofIn` | phi tiêu dơi xoay bay rồi quay về, CHÁT!; bom khói biến mất |
+| Wonder Woman | `LassoBind(t, to_x)`, `BraceletBlock(t)` | dây vàng bay tới trói 2 vòng phát sáng; giơ vòng tay đỡ đòn, CHOANG! |
 
-`CHIEU_THEO_NHAN_VAT` liệt kê bảng trên trong code. Cảnh mẫu dùng đủ mọi chiêu:
-`scenes/trinh_dien_chieu.py`.
+`CHIEU_THEO_NHAN_VAT` liệt kê bảng trên trong code. Chiêu Marvel ở `chieu.py`, chiêu DC ở
+`chieu_dc.py` (vẫn import được từ `chibi.chieu`). Cảnh mẫu dùng đủ mọi chiêu:
+`scenes/trinh_dien_chieu.py` (Marvel) và `scenes/trinh_dien_dc.py` (DC, đánh Thanos).
+
+Thời lượng chiêu có nhảy/bay nên là số khung chẵn on twos (bội của 1/12 s, ví dụ 1,25 s),
+không thì hình cuối lệch khỏi mặt đất một chút.
 
 Hiệu ứng năng lượng (phép, tia, điện) phát sáng, viền màu tối cùng tông thay vì mực đen;
 vật rắn (đá, khiên, búa, tơ) giữ viền mực như nhân vật. Hàm vẽ nằm trong `chibi/fx_chieu.py`.
 
 ### Thêm chiêu mới
 
-1. Viết `@dataclass(frozen=True) class TenChieu(Action)` trong `chieu.py`:
+1. Viết `@dataclass(frozen=True) class TenChieu(Action)` trong `chieu.py` (hoặc file chiêu
+   của nhóm, như `chieu_dc.py`, rồi import ở cuối `chieu.py`):
    `during` (tư thế), `commit` (trạng thái sau chiêu, nếu đổi vị trí), `events` (fx/sfx/shake),
    và `hit`. Đổi chỗ tức thời (dịch chuyển) thì đặt `teleport = True` để `check_scene` bỏ qua.
 2. Hiệu ứng mới: vẽ trong `fx_chieu.py` (hàm thuần, đơn vị D), rồi đăng ký bằng

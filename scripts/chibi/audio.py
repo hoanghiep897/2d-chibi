@@ -171,8 +171,30 @@ def crumble() -> np.ndarray:
     return _lowpass(_noise(sec), 10) * _env(int(sec * SR), 0.2, 1.5) * 0.7
 
 
+def whip() -> np.ndarray:
+    """Lasso / whip crack: a swish that ends in a sharp snap."""
+    sec = 0.35
+    t = _t(sec)
+    swish = _lowpass(_noise(sec), 6) * np.sin(np.pi * np.clip(t / 0.28, 0, 1)) * 0.5
+    crack = np.zeros(len(t))
+    i = int(0.26 * SR)
+    burst = _noise(0.03) * _env(int(0.03 * SR), 0.0005, 3)
+    crack[i:i + len(burst)] = burst[: len(crack) - i]
+    return swish + crack * 1.1
+
+
+def heat() -> np.ndarray:
+    """Heat vision: low sizzling hum."""
+    sec = 0.9
+    t = _t(sec)
+    hum = np.sin(2 * np.pi * 110 * t) * 0.3 + np.sin(2 * np.pi * 220 * t + np.sin(2 * np.pi * 7 * t)) * 0.2
+    sizzle = _lowpass(_noise(sec), 2) * 0.25
+    return (hum + sizzle) * np.minimum(1, t / 0.05) * np.minimum(1, (sec - t) / 0.2)
+
+
 SOUNDS = {f.__name__: f for f in (whoosh, punch, smash, thud, land, jump, poof, thunder, startle, pop,
-                                   laser, charge, zap, clang, thwip, snap, magic, portal, rumble, crumble)}
+                                   laser, charge, zap, clang, thwip, snap, magic, portal, rumble, crumble,
+                                   whip, heat)}
 
 
 def _load_wav(p: Path) -> np.ndarray:

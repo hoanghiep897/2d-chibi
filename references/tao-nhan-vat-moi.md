@@ -67,6 +67,20 @@ Chọn 1–2 dấu hiệu ai cũng nhận ra, đúng như cách dàn Marvel đan
 | Black Widow | tóc đỏ, đồ đen, khoá thắt lưng hình đồng hồ cát đỏ |
 | Thanos | da tím, nếp cằm, giáp vàng, găng vô cực có 6 viên đá |
 | Doctor Strange | tóc đen vuốt, tóc mai bạc, ria + chòm râu nhọn, áo choàng đỏ cổ dựng, áo xanh, Mắt Agamotto |
+| Superman | lọn tóc xoăn trước trán, khiên chữ S vàng-đỏ, áo xanh, áo choàng + ủng đỏ |
+| Batman | mũ trùm tai nhọn, mắt trắng hình khe, cằm hở da, logo dơi trong ô vàng, thắt lưng vàng, áo choàng mép lượn sóng |
+| Wonder Woman | tóc đen dài, vương miện vàng sao đỏ, chữ W vàng trên ngực, váy xanh sao trắng, cuộn dây vàng |
+
+## Thêm nhóm nhân vật mới (DC, X-Men, cổ trang...)
+
+1. Tạo `scripts/chibi/cast/<nhom>.py` có `CAST = {look.key: look for look in (...)}`
+   (xem `dc.py` làm mẫu), rồi gộp vào `cast/__init__.py` (`CAST` và `GROUPS`).
+2. Món đồ chung của cả nhóm (tóc búi, áo giao lĩnh cho cổ trang...) đặt trong `common.py`
+   nếu nhóm khác cũng dùng được; chỉ riêng nhóm đó thì để trong file nhóm.
+3. Chiêu của nhóm đặt trong `chieu_<nhom>.py` và import ở cuối `chieu.py`.
+
+Nhân vật đeo mặt nạ mà vẫn hở miệng (Batman): dùng `mask_eyes` và tự vẽ miệng bằng
+`parts.mouth(...)`, vì `mask_eyes` tắt cả mắt lẫn miệng mặc định.
 
 Nhân vật mới nên có ít nhất một chiêu riêng: xem mục "Chiêu riêng từng nhân vật"
 trong `hoat-anh.md`.

@@ -433,3 +433,12 @@ CHIEU_THEO_NHAN_VAT: dict[str, tuple[str, ...]] = {
 
 __all__ = ["HammerThrow", "ShieldThrow", "RepulsorBlast", "WebShot", "WidowBite", "GroundSmash",
            "CloneTrick", "Snap", "Dissolve", "MagicShield", "PortalStep", "CHIEU_THEO_NHAN_VAT"]
+
+
+# DC moves live in their own file; importing them here registers their effects
+# and lets `from chibi.chieu import HeatVision` work like the Marvel moves.
+from .chieu_dc import *  # noqa: E402,F401,F403
+from .chieu_dc import CHIEU_DC  # noqa: E402
+
+CHIEU_THEO_NHAN_VAT.update(CHIEU_DC)
+__all__ += ["HeatVision", "FlyingPunch", "BatarangThrow", "LassoBind", "BraceletBlock"]

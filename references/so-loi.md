@@ -77,3 +77,16 @@ Các lỗi đánh dấu [video] là bài học từ video gốc; [demo] là lỗ
 ### 13. Phản ứng của đối thủ lệch khung trúng đòn [demo, phòng ngừa]
 - **Sửa:** mọi chiêu có `.hit`; cảnh lấy `move.hit` làm giờ cho `Startle`/`Knockback`
   của đối thủ thay vì tự cộng số.
+
+### 14. Đạo cụ tối màu cầm trên găng tối thành một cục đen [demo]
+- **Triệu chứng:** phi tiêu dơi trên găng xám đen của Batman không nhận ra hình.
+- **Sửa:** đạo cụ phải tương phản với màu tay. Không tương phản được thì không cho cầm sẵn;
+  chỉ hiện khi ra chiêu (`batarang_svg` chỉ dùng lúc ném).
+
+### 15. Nhân vật đeo mặt nạ mất miệng [demo, phòng ngừa]
+- **Nguyên nhân:** `mask_eyes` bỏ cả mắt lẫn miệng của `parts.face`.
+- **Sửa:** mặt nạ hở cằm (Batman) tự vẽ miệng trong `mask_eyes` bằng `parts.mouth(...)`.
+
+### 16. Cú bay/nhảy có thời lượng lẻ khung, hình cuối lơ lửng 0,001D [demo]
+- **Nguyên nhân:** 1,2 s = 28,8 khung; vẽ on twos nên hình giữ cuối không rơi đúng lúc kết thúc.
+- **Sửa:** thời lượng chiêu có nhảy/bay là bội của 1/12 s (1,25 s). Test `test_flying_punch_*` bắt lỗi này.

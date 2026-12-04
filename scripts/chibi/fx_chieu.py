@@ -155,3 +155,50 @@ def dissolve_flakes(x: float, y: float, height: float, lt: float, life: float,
                         fill=color, stroke=None, extra='opacity="0.85"')
     return out
 
+
+
+LASSO = "#f2c230"
+HEAT = "#ff3b2e"
+
+
+def lasso_rope(x0: float, y0: float, x1: float, y1: float, u: float, sag: float = 0.25) -> str:
+    """Golden rope flying from the hand; u = 0..1 of the way. Sags a little."""
+    if u <= 0:
+        return ""
+    ex, ey = x0 + (x1 - x0) * u, y0 + (y1 - y0) * u
+    mx, my = (x0 + ex) / 2, (y0 + ey) / 2 + sag * u
+    d = f"M {n(x0)} {n(y0)} Q {n(mx)} {n(my)} {n(ex)} {n(ey)}"
+    return path(d, stroke=S.INK, sw=0.06) + path(d, stroke=LASSO, sw=0.032)
+
+
+def lasso_loop(x: float, y: float, w: float, lt: float) -> str:
+    """Two glowing loops tied round the target's body."""
+    out = ""
+    pulse = 0.25 + 0.1 * (_frame(lt) % 2)
+    for dy in (-0.18, 0.12):
+        out += (f'<ellipse cx="{n(x)}" cy="{n(y + dy)}" rx="{n(w)}" ry="{n(w * 0.22)}" fill="none" '
+                f'stroke="#ffe38a" stroke-width="0.16" opacity="{n(pulse)}"/>'
+                f'<ellipse cx="{n(x)}" cy="{n(y + dy)}" rx="{n(w)}" ry="{n(w * 0.22)}" fill="none" '
+                f'stroke="{S.INK}" stroke-width="0.06"/>'
+                f'<ellipse cx="{n(x)}" cy="{n(y + dy)}" rx="{n(w)}" ry="{n(w * 0.22)}" fill="none" '
+                f'stroke="{LASSO}" stroke-width="0.032"/>')
+    return out
+
+
+def bracelet_burst(x: float, y: float, lt: float, life: float = 0.4) -> str:
+    """Silver-gold flash and sparks when a bullet / blast hits the bracelets."""
+    if lt < 0 or lt > life:
+        return ""
+    u = lt / life
+    r = 0.15 + u * 0.55
+    rng = random.Random(4)
+    rays = ""
+    for i in range(12):
+        a = math.tau * i / 12 + rng.uniform(-0.15, 0.15)
+        r0, r1 = r * 0.45, r * rng.uniform(0.85, 1.25)
+        rays += (f"M {n(x + r0 * math.cos(a))} {n(y + r0 * math.sin(a))} "
+                 f"L {n(x + r1 * math.cos(a))} {n(y + r1 * math.sin(a))} ")
+    op = n(1 - u)
+    return (circle(x, y, r * 0.6, "#fff6c9", stroke=None, extra=f'opacity="{n((1 - u) * 0.7)}"')
+            + path(rays, stroke=ELECTRIC, sw=0.05, extra=f'opacity="{op}"')
+            + path(rays, stroke=S.WHITE, sw=0.02, extra=f'opacity="{op}"'))

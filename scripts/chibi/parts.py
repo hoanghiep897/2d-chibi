@@ -108,6 +108,9 @@ def _mouth(kind: str) -> str:
     return ""
 
 
+mouth = _mouth  # public: masked looks that show the mouth draw it themselves
+
+
 def face(expr: str, eyes: str = "bean") -> str:
     """Six expressions, carried mostly by eyes and brows. Mouth stays tiny."""
     lx, rx = S.FACE_SHIFT - S.EYE_DX, S.FACE_SHIFT + S.EYE_DX
