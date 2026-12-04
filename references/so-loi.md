@@ -127,3 +127,8 @@ Các lỗi đánh dấu [video] là bài học từ video gốc; [demo] là lỗ
 - **Nguyên nhân:** dựng thời gian bằng tay theo kịch bản 60 s, chừa khoảng trống quanh mỗi câu.
 - **Sửa:** `tighten_auto(draft, lead=0.4, min_len=0.8)` (`chibi/nhip.py`). Camera trôi chậm
   không được tính là "bận", nếu không các khoảng chờ trong cảnh rộng không bị phát hiện.
+
+### 24. Nhân vật phóng to cho cảnh cận bị báo "chiều cao 1,82D" [phim]
+- **Nguyên nhân:** `check_proportion` vẽ vào khung ảnh cố định; `scale=1.9` bị cắt mất phần trên.
+- **Sửa:** đo ở `scale=1.0` (tỉ lệ không phụ thuộc kích cỡ). Cảnh cận dùng
+  `replace(KID, key="kid_cu", scale=1.9)` thoải mái.

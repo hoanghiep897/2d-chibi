@@ -147,8 +147,31 @@ return tighten_auto(draft, lead=0.4, min_len=0.8)
 | `Reach(t, dur, to=(dx, dy))` | đưa tay ra (chỉ, chìa điện thoại, với lấy) rồi thu về |
 | `Scribble(t, dur, at=...)` | cúi đầu ký tên / viết |
 | `Effect(t, name=..., x=..., y=..., life=..., sound=..., params=...)` | bắn một hiệu ứng bất kỳ: `portal`, `arcs`, `bracelet_burst`, `star`, `smoke` (`size`), `word` (`word`, `size`) |
+| `MaskOn(t)` | ngược với `Unmask`: đưa mặt nạ lên đội, tiếng "cạch" |
+| `SwingIn(t, dx=-3.0, rope=5.0)` | đu dây tơ từ ngoài khung vào rồi đáp xuống (chỉ dùng dấu của `dx`: âm là vào từ trái). Đặt `x` của Actor ở chỗ đáp |
+| `Hug(t, dur)` | ôm người đứng trước mặt (tới sát trước bằng `Walk`/`Dash`), nhắm mắt, siết nhẹ |
+| `Brace(t, dur, front_hand=False)` | đứng cứng đờ, hai tay giang ra. Khi bị ôm từ phía trước phải tắt `front_hand`, nếu không bàn tay sẽ vẽ đè lên mặt người ôm |
+| `Puzzle(t)` | dấu "?" xanh hiện trên đầu, đi theo nhân vật |
 
 `Effect` luôn truyền tham số bằng tên (`name=`, `x=`): tham số vị trí thứ hai là `dur`.
+Xem tất cả các động tác tương tác: `python3 dung_canh.py scenes/trinh_dien_tuong_tac.py --out x.mp4`.
+
+### Cảnh giữ khung, rồi cắt
+
+Hai `CamKey` cách xa nhau thì camera trôi chậm suốt cả đoạn giữa chúng. Muốn mỗi cảnh đứng yên
+rồi cắt hẳn, mỗi lần cắt đặt ba khóa: giữ khung cũ đến ngay trước lúc cắt, rồi khung mới:
+
+```python
+def cut(t, before, after):
+    return [CamKey(t - 1 / 24, *before), CamKey(t, *after)]
+```
+(phim mẫu: `chibi-skill-demo/not-your-mr-stark/canh.py`).
+
+### Decor đọc vị trí nhân vật: `live_time`
+
+Sau `tighten_auto`, Decor nhận thời gian nháp, còn nhân vật đã chạy theo thời gian phim. Decor
+nào vẽ theo nhân vật (hình phản chiếu trong tủ kính, bóng...) phải đổi thời gian trước:
+`st = actor.state_at(live_time(sc, t))`. Không đổi thì hình phản chiếu chạy trước nhân vật.
 
 ## 7. Soi trước khi render
 

@@ -56,11 +56,13 @@ def check_eyes_visible(look: Look) -> str | None:
 
 def check_proportion(look: Look) -> str | None:
     """Bare figure (no hair, hat, prop, cape) must be 2.0D–2.3D tall."""
+    # measured at scale 1: proportions do not depend on size, and a big close-up scale
+    # would be cropped by the fixed portrait canvas and read as too short (so-loi.md #24)
     bare = replace(look, hair_front=None, hair_back=None, headwear=None, prop=None, cape=None,
-                   face_extra=None)
+                   face_extra=None, scale=1.0)
     img = _raster(portrait_svg(bare, Pose(show_front_hand=False), SIZE, uid="kp"))
     rows = np.where(img[:, :, 3].max(axis=1) > 0)[0]
-    h = (rows[-1] - rows[0]) / (D_PX * look.scale)
+    h = (rows[-1] - rows[0]) / D_PX
     if not 2.0 <= h <= 2.3:
         return f"{look.key}: chiều cao {h:.2f}D nằm ngoài 2.0–2.3D"
     return None

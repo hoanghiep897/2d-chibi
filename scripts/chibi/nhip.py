@@ -11,6 +11,7 @@ the viewer sees the reaction) and `tail` before the next one, and removes the re
 
 tighten() shifts every time in the scene: actions, voices, captions, titles, camera
 keys and decor (decor drawers still receive the old time, so their own animation stays).
+A decor drawer that reads an actor must convert first: actor.state_at(live_time(sc, t)).
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ from dataclasses import astuple, replace
 
 from . import style as S
 from .audio import clip_duration
-from .scene import Actor, CamKey, Caption, Decor, Scene, Title, Voice
+from .scene import Actor, Caption, Decor, Scene, Title
 
 STEP = 2 / S.FPS     # one held drawing
 LEAD = 0.5           # keep this long after the last change: time to read the reaction
@@ -161,7 +162,13 @@ def tighten(scene: Scene, cuts: Cuts) -> Scene:
         decor=[decor(d) for d in scene.decor],
         score=[replace(c, t0=m(c.t0), t1=m(c.t1)) if hasattr(c, "t0") else replace(c, t=m(c.t))
                for c in scene.score],
+        time_map=(lambda t, prev=scene.time_map: m(prev(t))) if scene.time_map else m,
     )
+
+
+def live_time(scene: Scene, t: float) -> float:
+    """Draft time (what decor drawers receive) -> film time (what actors use)."""
+    return scene.time_map(t) if scene.time_map else t
 
 
 def tighten_auto(scene: Scene, **kw: float) -> Scene:
@@ -169,4 +176,4 @@ def tighten_auto(scene: Scene, **kw: float) -> Scene:
     return tighten(scene, plan_cuts(scene, **kw))
 
 
-__all__ = ["busy_at", "find_idle", "plan_cuts", "tighten", "tighten_auto", "TimeMap", "CamKey", "Voice"]
+__all__ = ["busy_at", "find_idle", "plan_cuts", "tighten", "tighten_auto", "live_time", "TimeMap"]

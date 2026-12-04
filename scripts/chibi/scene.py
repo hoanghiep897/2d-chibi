@@ -121,6 +121,7 @@ class Scene:
     decor: list[Decor] = field(default_factory=list)
     music: float = 0.0        # music level, 0 = none (plain loop, or `score` when given)
     score: list = field(default_factory=list)  # chibi.nhac Cue/Sting: music that follows the story
+    time_map: Callable[[float], float] | None = None  # set by nhip.tighten: draft time -> film time
     caption_y: float = 0.8    # subtitle line, fraction of screen height
     width: int = 1920
     height: int = 1080
@@ -280,3 +281,4 @@ def frame_times(scene: Scene) -> list[float]:
 # Register every move effect (portal, arcs, beams...) so a scene can fire them with
 # Effect(...) without importing chieu itself (so-loi.md #17).
 from . import chieu as _chieu  # noqa: E402,F401
+from . import tuong_tac as _tuong_tac  # noqa: E402,F401  (hug, swing-in web, "?" mark)

@@ -120,14 +120,14 @@ def test_heat_vision_beams_start_at_the_eyes() -> None:
 
 
 @pytest.mark.integration
-@pytest.mark.parametrize("name", ["trinh_dien_chieu", "trinh_dien_dc"])
+@pytest.mark.parametrize("name", ["trinh_dien_chieu", "trinh_dien_dc", "trinh_dien_tuong_tac"])
 def test_showcase_passes_checks(name: str) -> None:
     assert check_scene(_showcase(name)) == []
 
 
 @pytest.mark.integration
 def test_showcases_draw_every_registered_effect() -> None:
-    scenes = [_showcase("trinh_dien_chieu"), _showcase("trinh_dien_dc")]
+    scenes = [_showcase(name) for name in ("trinh_dien_chieu", "trinh_dien_dc", "trinh_dien_tuong_tac")]
     used = {e.name for sc in scenes for _, e in sc.events if e.kind == "fx" and e.name in FX_HANDLERS}
     assert used == set(FX_HANDLERS), f"effects not shown in any reel: {set(FX_HANDLERS) - used}"
     for scene in scenes:

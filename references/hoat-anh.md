@@ -28,8 +28,9 @@ các preset được biến tấu: đi bộ = thân nhún + nghiêng + trượt 
 `Actor.state_at(t)` cộng dồn các động tác theo thứ tự: động tác sau **luôn** bắt đầu
 từ chỗ động tác trước kết thúc. Chỉ `PoofIn` được đặt vị trí tuyệt đối.
 
-Phim ngắn có thoại còn có thêm `Talk`, `Unmask`, `SetAlt`, `SetPose`, `DropIn`, `LiftOff`,
-`Reach`, `Scribble`, `Effect`: xem `phim-ngan.md`.
+Phim ngắn có thoại còn có thêm `Talk`, `Unmask`, `MaskOn`, `SetAlt`, `SetPose`, `DropIn`,
+`LiftOff`, `Reach`, `Scribble`, `Effect` và các động tác hai người trong `chibi/tuong_tac.py`
+(`Hug`, `Brace`, `SwingIn`, `Puzzle`): xem `phim-ngan.md`.
 
 ## Bố cục cảnh
 

@@ -479,6 +479,31 @@ class Unmask(Action):
 
 
 @dataclass(frozen=True)
+class MaskOn(Action):
+    """Unmask in reverse: start in Look.alt holding the mask (SetAlt(0.0) on the actor),
+    lift it to the face, switch back to the main look at the top, lower the empty hand."""
+    dur: float = 1.25
+    face: tuple[float, float] = (-0.42, -0.92)
+
+    def during(self, st: State, lt: float) -> State:
+        u = held_u(lt, self.dur)
+        if u < 0.4:
+            k = ease_in_out(u / 0.4)
+        elif u < 0.55:
+            k = 1.0
+        else:
+            k = 1 - ease_in_out((u - 0.55) / 0.45)
+        on = u >= 0.45
+        return st.posed(hand_front=(self.face[0] * k, self.face[1] * k), alt=not on, show_prop=not on)
+
+    def commit(self, st: State) -> State:
+        return st.posed(alt=False)
+
+    def events(self, st: State) -> list[Event]:
+        return [Event(self.start + self.dur * 0.45, "sfx", "clang")]
+
+
+@dataclass(frozen=True)
 class DropIn(Action):
     """Land from the sky: falls in from `height` above, squashes, dust and a thud."""
     height: float = 7.0
