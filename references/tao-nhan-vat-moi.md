@@ -66,3 +66,7 @@ Chọn 1–2 dấu hiệu ai cũng nhận ra, đúng như cách dàn Marvel đan
 | Spider-Man | mặt nạ đỏ có lưới, tròng kính trắng, sườn xanh, con nhện trên ngực |
 | Black Widow | tóc đỏ, đồ đen, khoá thắt lưng hình đồng hồ cát đỏ |
 | Thanos | da tím, nếp cằm, giáp vàng, găng vô cực có 6 viên đá |
+| Doctor Strange | tóc đen vuốt, tóc mai bạc, ria + chòm râu nhọn, áo choàng đỏ cổ dựng, áo xanh, Mắt Agamotto |
+
+Nhân vật mới nên có ít nhất một chiêu riêng: xem mục "Chiêu riêng từng nhân vật"
+trong `hoat-anh.md`.

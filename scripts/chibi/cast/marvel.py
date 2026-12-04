@@ -9,7 +9,8 @@ import math
 from .. import parts
 from .. import style as S
 from ..character import Look, Pose
-from ..svg import circle, n, path, poly, rect
+from ..fx_chieu import magic_circle
+from ..svg import circle, group, n, path, poly, rect
 from . import common as C
 
 GOLD = "#e3b23c"
@@ -268,5 +269,73 @@ THANOS = Look(
     tags=("phan-dien", "khong-lo"),
 )
 
+# ── Doctor Strange ──────────────────────────────────────────────────────────
+
+STRANGE_BLUE = "#2f4f8f"
+CLOAK_RED = "#b3302c"
+
+
+def _strange_hair(uid: str, p: Pose) -> str:
+    # grey streaks drawn as strands inside the hair, above the ear (a filled patch read as a box)
+    grey_temple = path("M -0.50 -0.34 Q -0.47 -0.18 -0.44 -0.06 M -0.43 -0.40 Q -0.41 -0.26 -0.40 -0.14",
+                       stroke="#c9c6c0", sw=0.04)
+    return C.hair_cap("#2b2320", "slick") + grey_temple
+
+
+def _strange_beard() -> str:
+    """Van Dyke: solid mustache + pointed chin tuft, NOT joined at the sides
+    (joined sides make a skin ring that reads as an open 'O' mouth)."""
+    ink = "#2b2320"
+    mustache = path("M -0.04 0.17 Q 0.06 0.10 0.16 0.17 Q 0.12 0.15 0.06 0.155 Q 0.0 0.15 -0.04 0.17 Z",
+                    fill=ink, sw=S.DETAIL_LINE * 0.6)
+    tuft = path("M -0.01 0.29 Q 0.06 0.33 0.13 0.29 Q 0.11 0.40 0.06 0.44 Q 0.01 0.40 -0.01 0.29 Z",
+                fill=ink, sw=S.DETAIL_LINE * 0.6)
+    return mustache + tuft
+
+
+def _strange_body(uid: str, p: Pose) -> str:
+    wrap = path("M -0.40 -1.15 L 0.06 -0.62 L 0.52 -1.15 L 0.38 -1.15 L 0.06 -0.80 "
+                "L -0.26 -1.15 Z", fill="#25406f", sw=S.DETAIL_LINE)
+    sash = (C.belt(-0.58, "#8a5a2b", 0.16) + C.belt(-0.50, "#5e3a1c", 0.04))
+    amulet = (circle(0.06, -0.94, 0.075, GOLD, sw=S.DETAIL_LINE)
+              + path("M 0.01 -0.94 Q 0.06 -0.98 0.11 -0.94 Q 0.06 -0.90 0.01 -0.94 Z",
+                     fill="#3fd06a", sw=0.012))
+    if p.glow:
+        amulet = C.glow(0.06, -0.94, 0.22 * p.glow, "#5cf08a") + amulet
+    return wrap + sash + amulet
+
+
+def _cloak(uid: str, p: Pose) -> str:
+    collar = (path("M -0.36 -1.10 C -0.50 -1.25 -0.60 -1.45 -0.58 -1.62 C -0.48 -1.50 -0.40 -1.38 "
+                   "-0.24 -1.22 Z", fill=CLOAK_RED)
+              + path("M 0.44 -1.10 C 0.58 -1.25 0.66 -1.45 0.64 -1.60 C 0.54 -1.48 0.46 -1.36 "
+                     "0.30 -1.20 Z", fill=CLOAK_RED))
+    return C.cape(CLOAK_RED) + collar
+
+
+def _strange_spell(uid: str, p: Pose) -> str:
+    return magic_circle(0.0, 0.0, 0.26 * p.glow, p.glow * 400) if p.glow else ""
+
+
+DOCTOR_STRANGE = Look(
+    key="doctor_strange", name="Doctor Strange", body_fill=STRANGE_BLUE, hem="#1c2f55",
+    body_details=_strange_body,
+    hair_front=_strange_hair,
+    face_extra=lambda u, p: _strange_beard(),
+    cape=_cloak, prop=_strange_spell,
+    tags=("phap-su",),
+)
+
+
+def mjolnir_svg(glow: float = 0.0) -> str:
+    """Thor's hammer on its own (hand-local), for throws."""
+    return _mjolnir("fx", Pose(glow=glow))
+
+
+def shield_svg() -> str:
+    """Cap's shield on its own (centred on 0, 0), for throws."""
+    return group(_shield("fx", Pose()), "translate(-0.10 0)")
+
+
 CAST: dict[str, Look] = {look.key: look for look in (
-    THOR, LOKI, HULK, IRON_MAN, CAPTAIN, SPIDER_MAN, BLACK_WIDOW, THANOS)}
+    THOR, LOKI, HULK, IRON_MAN, CAPTAIN, SPIDER_MAN, BLACK_WIDOW, THANOS, DOCTOR_STRANGE)}

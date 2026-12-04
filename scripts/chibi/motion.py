@@ -51,6 +51,7 @@ class State:
     facing: int = 1           # +1 faces right, -1 faces left
     visible: bool = True
     scale: float = 1.0       # the look's scale, set by the Actor
+    alpha: float = 1.0       # fade (dissolve, portals); 0 = fully gone
     pose: Pose = field(default_factory=Pose)
 
     def with_(self, **kw: object) -> "State":
@@ -121,6 +122,22 @@ class Turn(Action):
 
     def commit(self, st: State) -> State:
         return st.with_(facing=-st.facing)
+
+
+@dataclass(frozen=True)
+class Appear(Action):
+    """Cut in (no smoke). For showcase reels and off-screen entrances."""
+
+    def commit(self, st: State) -> State:
+        return st.with_(visible=True, alpha=1.0)
+
+
+@dataclass(frozen=True)
+class Vanish(Action):
+    """Cut out (no smoke)."""
+
+    def commit(self, st: State) -> State:
+        return st.with_(visible=False)
 
 
 @dataclass(frozen=True)

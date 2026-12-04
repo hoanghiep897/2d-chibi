@@ -61,3 +61,19 @@ Các lỗi đánh dấu [video] là bài học từ video gốc; [demo] là lỗ
 - **Triệu chứng:** `OSError: no library called "cairo-2" was found`.
 - **Sửa:** `render.ensure_ready()` tự chạy lại với `DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib`.
   Vì vậy mọi lệnh phải là file script (không chạy `python3 -c`), và gọi `ensure_ready()` đầu tiên.
+
+### 11. Râu quai nón khép kín thành vòng "O", nhìn như miệng há [demo]
+- **Triệu chứng:** Doctor Strange ở biểu cảm bình thường trông như đang há hốc mồm.
+- **Nguyên nhân:** ria và chòm râu vẽ thành một vòng liền quanh miệng; ở cỡ chibi
+  mắt người đọc vòng tròn tối dưới mũi là miệng mở.
+- **Sửa:** ria một khối riêng trên miệng, chòm râu nhọn riêng dưới cằm, hở hai bên.
+  Râu không bao giờ khép kín quanh miệng.
+
+### 12. Mảng tóc bạc tô đặc hiện thành ô vuông [demo]
+- **Triệu chứng:** tóc mai bạc của Strange trông như miếng băng dán vuông trên thái dương.
+- **Nguyên nhân:** tô một mảng xám đặc có cạnh thẳng cắt ngang mũ tóc.
+- **Sửa:** điểm màu tóc phụ bằng 2–3 nét vẽ (stroke) theo hướng tóc, không tô mảng.
+
+### 13. Phản ứng của đối thủ lệch khung trúng đòn [demo, phòng ngừa]
+- **Sửa:** mọi chiêu có `.hit`; cảnh lấy `move.hit` làm giờ cho `Startle`/`Knockback`
+  của đối thủ thay vì tự cộng số.

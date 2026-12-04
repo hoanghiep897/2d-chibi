@@ -1,6 +1,6 @@
 ---
 name: nhan-vat-chibi
-description: Vẽ nhân vật chibi 2D bằng code (Python → SVG → PNG) theo một bộ quy tắc có số đo, rồi làm hoạt ảnh — đi bộ, lướt, nhào lộn, gật đầu, lắc đầu, giật mình, run rẩy, tung khói biến/hiện, đấm, vung vũ khí, gọi sét, dựng cảnh đánh nhau có camera, hiệu ứng và âm thanh, xuất MP4. Dùng khi người dùng muốn tạo hoặc sửa nhân vật hoạt hình chibi, thêm biểu cảm, cho nhân vật cử động, hoặc gõ kiểu "làm cảnh A đấu với B", "vẽ thêm nhân vật X theo bộ quy tắc", "cho nhân vật nhảy qua đầu Y". Có sẵn dàn Marvel (Thor, Loki, Hulk, Iron Man, Captain America, Spider-Man, Black Widow, Thanos).
+description: Vẽ nhân vật chibi 2D bằng code (Python → SVG → PNG) theo một bộ quy tắc có số đo, rồi làm hoạt ảnh — đi bộ, lướt, nhào lộn, gật đầu, lắc đầu, giật mình, run rẩy, tung khói biến/hiện, đấm, vung vũ khí, gọi sét, dựng cảnh đánh nhau có camera, hiệu ứng và âm thanh, xuất MP4. Dùng khi người dùng muốn tạo hoặc sửa nhân vật hoạt hình chibi, thêm biểu cảm, cho nhân vật cử động, hoặc gõ kiểu "làm cảnh A đấu với B", "vẽ thêm nhân vật X theo bộ quy tắc", "cho nhân vật nhảy qua đầu Y". Có sẵn dàn Marvel (Thor, Loki, Hulk, Iron Man, Captain America, Spider-Man, Black Widow, Thanos, Doctor Strange), mỗi nhân vật có chiêu riêng kèm hiệu ứng và tiếng (ném búa, bắn tơ, tia repulsor, khiên phép, cổng không gian, búng tay...).
 ---
 
 # Nhân vật chibi + hoạt ảnh
@@ -63,10 +63,14 @@ Cần: Python 3.10+, `pip install cairosvg pillow numpy`, `brew install cairo`, 
 | `scripts/chibi/character.py` | `Look` (trang phục) + `Pose` (tư thế) → 3 lớp |
 | `scripts/chibi/cast/` | dàn nhân vật (`marvel.py`, `common.py` tóc/râu/áo dùng chung) |
 | `scripts/chibi/motion.py` | thư viện động tác |
+| `scripts/chibi/chieu.py` | chiêu riêng từng nhân vật (ném búa, bắn tơ, cổng phép...), có `.hit` |
+| `scripts/chibi/fx_chieu.py` | hiệu ứng của chiêu: mandala, cổng, tia, điện, tơ, sóng đất, tan biến |
+| `scripts/chibi/fx_registry.py` | `register_fx`: thêm hiệu ứng mới không phải sửa `scene.py` |
 | `scripts/chibi/fx.py` | khói, bụi, sao va chạm, chữ tượng thanh, sét, bong bóng thoại |
 | `scripts/chibi/scene.py` | cảnh, camera, ghép lớp |
 | `scripts/chibi/audio.py` | tiếng động tổng hợp + trộn |
 | `scripts/chibi/kiem_tra.py` | tự kiểm tra các lỗi trong sổ lỗi |
 | `scripts/xuat_nhan_vat.py` | xuất bảng biểu cảm + dàn nhân vật |
 | `scripts/dung_canh.py` | soi khung / render MP4 |
+| `scripts/scenes/` | cảnh mẫu: `mau_thor_loki.py`, `trinh_dien_chieu.py` (đủ mọi chiêu) |
 | `scripts/tests/` | `python3 -m pytest scripts/tests` |

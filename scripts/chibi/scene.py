@@ -16,6 +16,7 @@ from typing import Callable
 from . import fx
 from . import style as S
 from .character import Look, draw
+from .fx_registry import FX_HANDLERS
 from .kiem_tra import LAYER_ORDER
 from .motion import Action, Event, State, ease_in_out
 from .svg import ellipse, group, n
@@ -139,6 +140,11 @@ class Scene:
         return cx + sx, cy + sy, z
 
     # ── drawing ──
+    def actor_svg(self, actor: Actor, st: State, uid: str, t: float, opacity: float = 1.0
+                  ) -> tuple[str, str, str]:
+        """Public alias for effect drawers (clones, afterimages)."""
+        return self._actor_svg(actor, st, uid, t, opacity)
+
     def _actor_svg(self, actor: Actor, st: State, uid: str, t: float, opacity: float = 1.0
                    ) -> tuple[str, str, str]:
         sy = st.sy
@@ -148,11 +154,15 @@ class Scene:
         tr = (f"translate({n(st.x)} {n(st.y)}) rotate({n(st.rot)} 0 {n(-1.1 * k)}) "
               f"scale({n(st.facing * k * st.sx)} {n(k * sy)})")
         layers = draw(actor.look, st.pose, uid)
+        opacity *= st.alpha
         op = f'opacity="{n(opacity)}"' if opacity < 1 else ""
         return (group(layers.back, tr, op), group(layers.main, tr, op), group(layers.front, tr, op))
 
     def _event_svg(self, actor: Actor, e: Event, t: float) -> tuple[str, str]:
         """Return (layer, svg) for one active effect."""
+        if e.name in FX_HANDLERS:
+            layer, drawer = FX_HANDLERS[e.name]
+            return layer, drawer(self, actor, e, t)
         lt = t - e.t
         st = actor.state_at(t)
         k = actor.look.scale
@@ -187,7 +197,7 @@ class Scene:
         world["background"].append(self.background(self))
         for actor in self.actors:
             st = actor.state_at(t)
-            if not st.visible:
+            if not st.visible or st.alpha <= 0:
                 continue
             w = 0.9 * actor.look.scale / (1 + abs(st.y) * 0.6)
             world["shadows"].append(ellipse(st.x, 0.02, w / 2, 0.07, "#000000", stroke=None,

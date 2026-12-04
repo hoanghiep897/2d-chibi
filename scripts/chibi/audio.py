@@ -102,7 +102,77 @@ def pop() -> np.ndarray:
     return _sweep(700, 1100, sec) * _env(int(sec * SR), 0.002, 2) * 0.4
 
 
-SOUNDS = {f.__name__: f for f in (whoosh, punch, smash, thud, land, jump, poof, thunder, startle, pop)}
+def laser() -> np.ndarray:
+    sec = 0.45
+    t = _t(sec)
+    tone = np.sin(2 * np.pi * np.cumsum(np.linspace(1600, 400, len(t))) / SR)
+    buzz = np.sign(np.sin(2 * np.pi * 90 * t)) * 0.25
+    return (tone * 0.5 + buzz * 0.4) * _env(len(t), 0.005, 1.6)
+
+
+def charge() -> np.ndarray:
+    sec = 0.4
+    t = _t(sec)
+    return np.sin(2 * np.pi * np.cumsum(np.linspace(200, 1200, len(t))) / SR) * (t / sec) * 0.35
+
+
+def zap() -> np.ndarray:
+    sec = 0.45
+    t = _t(sec)
+    crackle = _lowpass(_noise(sec), 2) * (np.sin(2 * np.pi * 60 * t) > 0.2)
+    return (crackle * 0.7 + np.sign(np.sin(2 * np.pi * 120 * t)) * 0.15) * _env(len(t), 0.003, 1.2)
+
+
+def clang() -> np.ndarray:
+    sec = 0.9
+    t = _t(sec)
+    ring = sum(np.sin(2 * np.pi * f * t) * a for f, a in ((620, 0.5), (1310, 0.3), (2090, 0.2), (2870, 0.1)))
+    hit = np.pad(punch(), (0, max(0, len(t) - len(punch()))))[: len(t)]
+    return ring * _env(len(t), 0.001, 3) * 0.8 + hit * 0.6
+
+
+def thwip() -> np.ndarray:
+    sec = 0.18
+    x = _lowpass(_noise(sec), 3)
+    return x * np.linspace(1, 0, len(x)) ** 2 * 1.2 + _sweep(1800, 600, sec) * 0.15 * _env(len(x), 0.002, 2)
+
+
+def snap() -> np.ndarray:
+    sec = 1.2
+    click = _lowpass(_noise(0.03), 2) * _env(int(0.03 * SR), 0.0005, 6) * 1.5
+    tail = _lowpass(_noise(sec), 60) * _env(int(sec * SR), 0.05, 2) * 0.6
+    out = tail.copy()
+    out[: len(click)] += click
+    return out
+
+
+def magic() -> np.ndarray:
+    sec = 0.9
+    t = _t(sec)
+    chord = sum(np.sin(2 * np.pi * f * t + np.sin(2 * np.pi * 5 * t) * 0.6) for f in (523, 659, 784, 1046))
+    return chord / 4 * _env(len(t), 0.08, 1.4) * 0.5
+
+
+def portal() -> np.ndarray:
+    sec = 0.8
+    t = _t(sec)
+    whoom = np.sin(2 * np.pi * np.cumsum(np.linspace(80, 220, len(t))) / SR)
+    fizz = _lowpass(_noise(sec), 4) * 0.3
+    return (whoom * 0.6 + fizz) * np.sin(np.pi * t / sec)
+
+
+def rumble() -> np.ndarray:
+    sec = 1.2
+    return _lowpass(_lowpass(_noise(sec), 150), 80) * _env(int(sec * SR), 0.02, 1.8) * 14
+
+
+def crumble() -> np.ndarray:
+    sec = 1.2
+    return _lowpass(_noise(sec), 10) * _env(int(sec * SR), 0.2, 1.5) * 0.7
+
+
+SOUNDS = {f.__name__: f for f in (whoosh, punch, smash, thud, land, jump, poof, thunder, startle, pop,
+                                   laser, charge, zap, clang, thwip, snap, magic, portal, rumble, crumble)}
 
 
 def _load_wav(p: Path) -> np.ndarray:

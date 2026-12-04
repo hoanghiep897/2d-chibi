@@ -63,7 +63,43 @@ nền → bóng, vệt tốc độ, bóng mờ → áo choàng, tay sau → thâ
 
 ## Âm thanh (`chibi/audio.py`)
 
-Tổng hợp bằng numpy: `whoosh punch smash thud land jump poof thunder startle pop`.
+Tổng hợp bằng numpy: `whoosh punch smash thud land jump poof thunder startle pop`,
+thêm cho chiêu riêng: `laser charge zap clang thwip snap magic portal rumble crumble`.
 Động tác tự đặt tiếng đúng khung va chạm. Muốn tiếng thật: để `<tên>.wav` vào một thư mục
 và chạy `dung_canh.py ... --sfx-dir <thư-mục>`, nhớ ghi nguồn nếu giấy phép yêu cầu.
 Âm thanh tổng hợp nghe khá "game"; cần tiếng đã tai hơn thì tự tuyển thêm.
+
+## Chiêu riêng từng nhân vật (`chibi/chieu.py`)
+
+Mỗi chiêu là một `Action` như động tác thường, tự gắn hiệu ứng + tiếng + rung khung.
+Mỗi chiêu có thuộc tính **`.hit`** = giây trúng đích: cho đối thủ phản ứng đúng khung đó
+(`Startle(move.hit)`, `Knockback(move.hit, ...)`), không tự đoán giờ.
+
+| Nhân vật | Chiêu | Hiệu ứng / tiếng |
+|---|---|---|
+| Thor | `Summon` (gọi sét), `Swing`, `HammerThrow(t, to_x)` | búa xoay bay đi rồi quay về tay, RẦM! |
+| Loki | `CloneTrick(t)`, `PoofOut`/`PoofIn` | 2 phân thân mờ ánh xanh lùa ra hai bên |
+| Hulk | `GroundSmash(t)` | bật lên đập đất: vòng sóng, nứt đất, đá văng, RẦM!! |
+| Iron Man | `RepulsorBlast(t, to_x)` | tụ sáng ở tay rồi bắn tia xanh, laser |
+| Captain America | `ShieldThrow(t, to_x)` | khiên xoay bay đi rồi bật về, KENG! |
+| Spider-Man | `WebShot(t, to_x)` | sợi tơ vươn tới, lưới dính lên đích, thwip |
+| Black Widow | `WidowBite(t, to_x)` | tia điện vàng zig-zag, ZZZT! |
+| Thanos | `Snap(t)` + mục tiêu `Dissolve(t)` | TÁCH!, chớp trắng; mục tiêu tan thành vảy bay đi |
+| Doctor Strange | `MagicShield(t)`, `PortalStep(t, to_x)` | khiên mandala cam xoay; cổng tia lửa, bước qua hiện ra chỗ khác |
+
+`CHIEU_THEO_NHAN_VAT` liệt kê bảng trên trong code. Cảnh mẫu dùng đủ mọi chiêu:
+`scenes/trinh_dien_chieu.py`.
+
+Hiệu ứng năng lượng (phép, tia, điện) phát sáng, viền màu tối cùng tông thay vì mực đen;
+vật rắn (đá, khiên, búa, tơ) giữ viền mực như nhân vật. Hàm vẽ nằm trong `chibi/fx_chieu.py`.
+
+### Thêm chiêu mới
+
+1. Viết `@dataclass(frozen=True) class TenChieu(Action)` trong `chieu.py`:
+   `during` (tư thế), `commit` (trạng thái sau chiêu, nếu đổi vị trí), `events` (fx/sfx/shake),
+   và `hit`. Đổi chỗ tức thời (dịch chuyển) thì đặt `teleport = True` để `check_scene` bỏ qua.
+2. Hiệu ứng mới: vẽ trong `fx_chieu.py` (hàm thuần, đơn vị D), rồi đăng ký bằng
+   `@register_fx("ten", "<lớp>")` trong `chieu.py`. Không phải sửa `scene.py`.
+   Lớp chọn theo thứ tự cố định ở trên (đất → `fx_under`, nổ/tia → `impact`, vật bay → `front`).
+3. Tiếng mới: thêm hàm vào `audio.py` và tên vào bảng `SOUNDS`.
+4. Thêm vào `CHIEU_THEO_NHAN_VAT`, bảng trên, và một test trong `tests/test_chieu.py`.
