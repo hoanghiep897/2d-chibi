@@ -102,6 +102,15 @@ def _mouth(kind: str) -> str:
                     sw=S.DETAIL_LINE)
     if kind == "o":
         return ellipse(x, y + 0.01, 0.028, 0.038, "#5a2430", sw=S.DETAIL_LINE)
+    if kind == "talk":  # open mid-word
+        return ellipse(x, y + 0.01, 0.034, 0.03, "#5a2430", sw=S.DETAIL_LINE)
+    if kind == "talk_wide":  # shouting / excited
+        return path(f"M {n(x - 0.05)} {n(y - 0.015)} L {n(x + 0.05)} {n(y - 0.015)} "
+                    f"Q {n(x + 0.045)} {n(y + 0.065)} {n(x)} {n(y + 0.065)} "
+                    f"Q {n(x - 0.045)} {n(y + 0.065)} {n(x - 0.05)} {n(y - 0.015)} Z",
+                    fill="#9b2f3a", sw=S.DETAIL_LINE)
+    if kind == "closed":
+        return path(f"M {n(x - 0.035)} {n(y + 0.01)} L {n(x + 0.035)} {n(y + 0.01)}", sw=S.DETAIL_LINE)
     if kind == "wobble":
         return path(f"M {n(x - 0.06)} {n(y + 0.01)} q 0.02 -0.03 0.04 0 q 0.02 0.03 0.04 0 "
                     f"q 0.02 -0.03 0.04 0", sw=S.DETAIL_LINE)
@@ -111,8 +120,12 @@ def _mouth(kind: str) -> str:
 mouth = _mouth  # public: masked looks that show the mouth draw it themselves
 
 
-def face(expr: str, eyes: str = "bean") -> str:
-    """Six expressions, carried mostly by eyes and brows. Mouth stays tiny."""
+DEFAULT_MOUTH = {"vui": "smile_open", "gian": "grit", "buon": "frown", "ngac_nhien": "o", "so": "wobble"}
+
+
+def face(expr: str, eyes: str = "bean", mouth: str = "") -> str:
+    """Six expressions, carried mostly by eyes and brows. Mouth stays tiny.
+    `mouth` overrides the expression's own mouth (lip flap while talking)."""
     lx, rx = S.FACE_SHIFT - S.EYE_DX, S.FACE_SHIFT + S.EYE_DX
     ey, by = S.EYE_Y, S.BROW_Y
     out = []
@@ -122,27 +135,28 @@ def face(expr: str, eyes: str = "bean") -> str:
                             f"{n(x + 0.055)} {n(ey + 0.02)}", sw=0.034))
         out += [ellipse(lx - 0.05, ey + 0.12, 0.07, 0.035, S.BLUSH, stroke=None, extra='opacity="0.8"'),
                 ellipse(rx + 0.05, ey + 0.12, 0.07, 0.035, S.BLUSH, stroke=None, extra='opacity="0.8"'),
-                _brow(lx, by - 0.03, -0.01), _brow(rx, by - 0.03, -0.01), _mouth("smile_open")]
+                _brow(lx, by - 0.03, -0.01), _brow(rx, by - 0.03, -0.01)]
     elif expr == "gian":
         out += [_eye_bean(lx, ey + 0.01, ry=S.EYE_RY * 0.85), _eye_bean(rx, ey + 0.01, ry=S.EYE_RY * 0.85),
-                _brow(lx, by + 0.02, 0.07), _brow(rx, by + 0.02, 0.07), _mouth("grit")]
+                _brow(lx, by + 0.02, 0.07), _brow(rx, by + 0.02, 0.07)]
     elif expr == "buon":
         out += [_eye_bean(lx, ey + 0.01), _eye_bean(rx, ey + 0.01),
-                _brow(lx, by, -0.06), _brow(rx, by, -0.06), _mouth("frown"),
+                _brow(lx, by, -0.06), _brow(rx, by, -0.06),
                 path(f"M {n(lx)} {n(ey + 0.08)} q -0.035 0.06 0 0.085 q 0.035 -0.025 0 -0.085 Z",
                      fill=S.TEAR, sw=S.DETAIL_LINE * 0.8)]
     elif expr == "ngac_nhien":
         out += [_eye_ring(lx, ey, 0.032), _eye_ring(rx, ey, 0.032),
-                _brow(lx, by - 0.07, 0.0), _brow(rx, by - 0.07, 0.0), _mouth("o")]
+                _brow(lx, by - 0.07, 0.0), _brow(rx, by - 0.07, 0.0)]
     elif expr == "so":
         out += [circle(0, 0, S.HEAD_R - S.OUTLINE / 2, "#c9b8ef", stroke=None, extra='opacity="0.30"'),
                 _eye_ring(lx, ey, 0.022), _eye_ring(rx, ey, 0.022),
-                _brow(lx, by - 0.05, -0.05), _brow(rx, by - 0.05, -0.05), _mouth("wobble")]
+                _brow(lx, by - 0.05, -0.05), _brow(rx, by - 0.05, -0.05)]
     else:  # binh_thuong
         out += [_eye_bean(lx, ey), _eye_bean(rx, ey),
                 _brow(lx, by, 0.0), _brow(rx, by, 0.0)]
-    if eyes == "none":  # masked heroes draw their own eyes; keep only extras
-        out = [o for o in out if "opacity" in o or S.TEAR in o or "#c9b8ef" in o]
+    if eyes == "none":  # masked heroes draw their own eyes and mouth; keep only extras
+        return "".join(o for o in out if "opacity" in o or S.TEAR in o or "#c9b8ef" in o)
+    out.append(_mouth(mouth or DEFAULT_MOUTH.get(expr, "")))
     return "".join(out)
 
 

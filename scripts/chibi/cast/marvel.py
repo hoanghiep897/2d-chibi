@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 
 from .. import parts
 from .. import style as S
@@ -138,6 +139,102 @@ IRON_MAN = Look(
     face_extra=lambda u, p: C.goatee("#3a2a22"),
     hand_fill=RED, prop=_repulsor,
     tags=("cong-nghe",),
+)
+
+def _iron_helmet_eyes(uid: str, p: Pose) -> str:
+    """Gold faceplate with glowing slit eyes; the slits tilt with the expression."""
+    plate = path("M -0.30 -0.22 Q 0.06 -0.30 0.42 -0.22 L 0.40 0.24 Q 0.06 0.44 -0.28 0.24 Z",
+                 fill=GOLD, sw=S.DETAIL_LINE)
+    tilt = {"gian": 0.035, "buon": -0.035}.get(p.expr, 0.0)
+    eyes = ""
+    for x, d in ((S.FACE_SHIFT - S.EYE_DX, 1), (S.FACE_SHIFT + S.EYE_DX, -1)):
+        pts = [(x - 0.075, 0.0 - tilt * d), (x + 0.075, 0.0 + tilt * d), (x + 0.07, 0.035), (x - 0.07, 0.035)]
+        eyes += path(poly(pts), fill="#dff9ff", sw=0.02) + path(poly(pts), fill="#7fe3ff", stroke=None,
+                                                                 extra='opacity="0.5"')
+    mouth = path("M -0.02 0.24 L 0.14 0.24", sw=S.DETAIL_LINE)
+    return plate + eyes + mouth
+
+
+IRON_MAN_ARMOR = Look(
+    key="iron_man_armor", name="Iron Man (giáp)", body_fill=RED, hem="#8f6a1e", head_fill=RED, ear=False,
+    body_details=_iron_body, mask_eyes=_iron_helmet_eyes,
+    hand_fill=RED, prop=_repulsor,
+    tags=("cong-nghe",),
+)
+
+# ── Doctor Doom ─────────────────────────────────────────────────────────────
+
+DOOM_GREEN = "#3d6b3c"
+DOOM_METAL = "#a9adb6"
+
+
+def _doom_hood_back(uid: str, p: Pose) -> str:
+    return circle(-0.02, 0.0, 0.62, DOOM_GREEN)
+
+
+def _doom_hood_front(uid: str, p: Pose) -> str:
+    """Hood rim framing the face; its edge stays above the brows (so-loi.md #4)."""
+    d = ("M -0.62 0.10 C -0.66 -0.50 -0.30 -0.70 0.04 -0.70 C 0.40 -0.70 0.70 -0.48 0.62 0.08 "
+         "C 0.58 -0.18 0.48 -0.30 0.30 -0.33 C 0.15 -0.36 -0.05 -0.36 -0.22 -0.33 "
+         "C -0.42 -0.28 -0.52 -0.16 -0.52 0.10 Z")
+    return path(d, fill=DOOM_GREEN) + path("M -0.10 -0.62 Q 0.06 -0.50 0.22 -0.62",
+                                           stroke=S.darker(DOOM_GREEN, 0.3), sw=S.DETAIL_LINE)
+
+
+def _doom_mask_face(uid: str, p: Pose) -> str:
+    """Iron mask: dark eye slits, nose ridge, rivets and a grille mouth."""
+    tilt = {"gian": 0.03, "buon": -0.03}.get(p.expr, 0.0)
+    out = ""
+    for x, d in ((S.FACE_SHIFT - S.EYE_DX, 1), (S.FACE_SHIFT + S.EYE_DX, -1)):
+        pts = [(x - 0.08, -0.01 - tilt * d), (x + 0.08, -0.01 + tilt * d), (x + 0.07, 0.035), (x - 0.07, 0.035)]
+        out += path(poly(pts), fill="#1c1d22", sw=0.02)
+    out += path("M 0.06 -0.20 L 0.06 0.12", stroke=S.darker(DOOM_METAL, 0.3), sw=S.DETAIL_LINE)
+    out += path("M -0.06 0.20 L 0.18 0.20 L 0.16 0.30 L -0.04 0.30 Z", fill="#33353b", sw=S.DETAIL_LINE)
+    out += path("M 0.02 0.20 L 0.02 0.30 M 0.06 0.20 L 0.06 0.30 M 0.10 0.20 L 0.10 0.30",
+                stroke="#5d6068", sw=0.015)
+    out += "".join(circle(x, y, 0.018, S.darker(DOOM_METAL, 0.25), stroke=None)
+                   for x, y in ((-0.30, -0.12), (0.42, -0.12), (-0.28, 0.20), (0.40, 0.20)))
+    return out
+
+
+def _doom_body(uid: str, p: Pose) -> str:
+    collar = path("M -0.42 -1.20 L 0.54 -1.20 L 0.44 -1.00 L -0.32 -1.00 Z", fill=DOOM_METAL, sw=S.DETAIL_LINE)
+    buckle = circle(0.06, -0.47, 0.07, GOLD, sw=S.DETAIL_LINE)
+    return collar + C.belt(-0.50, "#5a3e25", 0.07) + buckle
+
+
+def _doom_cloak(uid: str, p: Pose) -> str:
+    return C.cape(DOOM_GREEN, flare=0.06)
+
+
+def doom_mask_svg(k: float = 1.0) -> str:
+    """The iron mask on its own (hand-local), held after he takes it off."""
+    face = group(circle(0, 0, 0.5, DOOM_METAL) + _doom_mask_face("m", Pose()), f"scale({k})")
+    return face
+
+
+def _doom_hood_tony_fringe(uid: str, p: Pose) -> str:
+    """Unmasked: Tony's brown fringe peeks out under the hood rim."""
+    fringe = path("M -0.24 -0.34 Q -0.10 -0.22 0.04 -0.32 Q 0.14 -0.22 0.30 -0.33 Q 0.04 -0.40 -0.24 -0.34 Z",
+                  fill="#3a2a22", sw=S.DETAIL_LINE)
+    return fringe + _doom_hood_front(uid, p)
+
+
+DOOM_UNMASKED = Look(
+    key="doctor_doom_unmasked", name="Doctor Doom (không mặt nạ)", body_fill=DOOM_METAL, hem="#6f747d",
+    body_details=_doom_body, hair_back=_doom_hood_back, hair_front=_doom_hood_tony_fringe,
+    face_extra=lambda u, p: C.goatee("#3a2a22"),   # the joke: he looks just like Tony
+    cape=_doom_cloak, hand_fill="#7c818b", ear=False,
+    prop=lambda u, p: group(doom_mask_svg(0.42), "translate(0.12 -0.02) rotate(-12)"),
+    tags=("phan-dien",),
+)
+
+DOCTOR_DOOM = Look(
+    key="doctor_doom", name="Doctor Doom", body_fill=DOOM_METAL, hem="#6f747d", head_fill=DOOM_METAL,
+    body_details=_doom_body, hair_back=_doom_hood_back, hair_front=_doom_hood_front,
+    mask_eyes=_doom_mask_face, cape=_doom_cloak, hand_fill="#7c818b", ear=False,
+    alt=DOOM_UNMASKED,   # Unmask() swaps to it
+    tags=("phan-dien",),
 )
 
 # ── Captain America ─────────────────────────────────────────────────────────
@@ -337,5 +434,24 @@ def shield_svg() -> str:
     return group(_shield("fx", Pose()), "translate(-0.10 0)")
 
 
+def phone_svg(dead: bool = False) -> str:
+    """A phone held in the hand: lit screen, or black and cracked once fried."""
+    body = path("M -0.09 -0.30 L 0.09 -0.30 Q 0.11 -0.30 0.11 -0.28 L 0.11 0.02 Q 0.11 0.04 0.09 0.04 "
+                "L -0.09 0.04 Q -0.11 0.04 -0.11 0.02 L -0.11 -0.28 Q -0.11 -0.30 -0.09 -0.30 Z",
+                fill="#26282e", sw=0.025)
+    if dead:
+        screen = (rect(-0.08, -0.27, 0.16, 0.27, "#111114", stroke=None)
+                  + path("M -0.05 -0.24 L 0.0 -0.15 L -0.03 -0.10 L 0.04 -0.02", stroke="#8a8d96", sw=0.012))
+    else:
+        screen = (C.glow(0.0, -0.13, 0.22, "#bfe6ff") + rect(-0.08, -0.27, 0.16, 0.27, "#9fd3ff", stroke=None)
+                  + rect(-0.05, -0.23, 0.10, 0.03, S.WHITE, stroke=None)
+                  + rect(-0.05, -0.17, 0.07, 0.03, S.WHITE, stroke=None))
+    return body + screen
+
+
+THOR_PHONE = replace(THOR, key="thor_phone", name="Thor (cầm điện thoại)",
+                     prop=lambda u, p: phone_svg(dead=p.alt))
+
 CAST: dict[str, Look] = {look.key: look for look in (
-    THOR, LOKI, HULK, IRON_MAN, CAPTAIN, SPIDER_MAN, BLACK_WIDOW, THANOS, DOCTOR_STRANGE)}
+    THOR, LOKI, HULK, IRON_MAN, CAPTAIN, SPIDER_MAN, BLACK_WIDOW, THANOS, DOCTOR_STRANGE,
+    IRON_MAN_ARMOR, DOCTOR_DOOM)}

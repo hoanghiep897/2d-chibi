@@ -52,3 +52,31 @@ def night_city(scene: "Scene") -> str:
         x += bw + rng.uniform(0.1, 0.4)
     out += rect(-PAD, -0.25, w + 2 * PAD, 0.25, "#5a5a70", stroke=S.INK, sw=0.035)
     return out
+
+
+def plaza(scene: "Scene") -> str:
+    """Daytime city square: pastel shopfronts, lamp posts, paving stones."""
+    w, h = scene.world_w, scene.world_h
+    out = _sky_ground(scene, "#dcecf5", "#e9e1d3", "#b9ae9a")
+    rng = random.Random(5)
+    colors = ("#f2c6a0", "#cfe0c3", "#f5e1a4", "#c9d6ea", "#e8b9b5")
+    x = -PAD
+    while x < w + PAD:
+        bw, bh = rng.uniform(1.6, 2.4), rng.uniform(3.2, 4.6)
+        col = rng.choice(colors)
+        out += rect(x, -bh, bw, bh, col, stroke=S.INK, sw=0.035)
+        out += rect(x - 0.05, -bh - 0.12, bw + 0.1, 0.14, S.darker(col, 0.2), stroke=S.INK, sw=0.03)
+        for wy in range(int((bh - 1.4) / 0.8)):
+            for wx in range(max(1, int((bw - 0.3) / 0.55))):
+                out += rect(x + 0.25 + wx * 0.55, -bh + 0.35 + wy * 0.8, 0.3, 0.42, "#f7fbff",
+                            stroke=S.INK, sw=0.025)
+        out += rect(x + bw * 0.3, -1.0, bw * 0.4, 1.0, S.darker(col, 0.35), stroke=S.INK, sw=0.03)  # door
+        x += bw
+    out += rect(-PAD, -0.12, w + 2 * PAD, 0.12, "#d8cdb9", stroke=S.INK, sw=0.03)  # kerb
+    for lx in range(int(-PAD), int(w + PAD), 4):
+        out += rect(lx + 0.95, -2.6, 0.07, 2.6, "#4a4f5c", stroke=None)
+        out += circle(lx + 0.985, -2.7, 0.16, "#fff3c4", sw=0.03)
+    for gx in range(int(-PAD), int(w + PAD)):
+        out += path(f"M {gx} 0.15 L {gx + 0.5} 1.6", stroke="#d6ccbb", sw=0.025)
+    out += circle(w * 0.82, -h * 0.66, 0.5, "#fff3c4", stroke=None)
+    return out

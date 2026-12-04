@@ -1,6 +1,6 @@
 ---
 name: nhan-vat-chibi
-description: Vẽ nhân vật chibi 2D bằng code (Python → SVG → PNG) theo một bộ quy tắc có số đo, rồi làm hoạt ảnh — đi bộ, lướt, nhào lộn, gật đầu, lắc đầu, giật mình, run rẩy, tung khói biến/hiện, đấm, vung vũ khí, gọi sét, dựng cảnh đánh nhau có camera, hiệu ứng và âm thanh, xuất MP4. Dùng khi người dùng muốn tạo hoặc sửa nhân vật hoạt hình chibi, thêm biểu cảm, cho nhân vật cử động, hoặc gõ kiểu "làm cảnh A đấu với B", "vẽ thêm nhân vật X theo bộ quy tắc", "cho nhân vật nhảy qua đầu Y". Có sẵn dàn Marvel (Thor, Loki, Hulk, Iron Man, Captain America, Spider-Man, Black Widow, Thanos, Doctor Strange) và DC (Superman, Batman, Wonder Woman), mỗi nhân vật có chiêu riêng kèm hiệu ứng và tiếng (ném búa, bắn tơ, tia repulsor, khiên phép, cổng không gian, búng tay...).
+description: Vẽ nhân vật chibi 2D bằng code (Python → SVG → PNG) theo một bộ quy tắc có số đo, rồi làm hoạt ảnh — đi bộ, lướt, nhào lộn, gật đầu, lắc đầu, giật mình, run rẩy, tung khói biến/hiện, đấm, vung vũ khí, gọi sét, dựng cảnh đánh nhau có camera, hiệu ứng và âm thanh, xuất MP4. Dùng khi người dùng muốn tạo hoặc sửa nhân vật hoạt hình chibi, thêm biểu cảm, cho nhân vật cử động, hoặc gõ kiểu "làm cảnh A đấu với B", "vẽ thêm nhân vật X theo bộ quy tắc", "cho nhân vật nhảy qua đầu Y". Làm cả phim ngắn dọc 9:16 có lồng tiếng từ file ghi âm, phụ đề, nhạc nền. Có sẵn dàn Marvel (Thor, Loki, Hulk, Iron Man, Captain America, Spider-Man, Black Widow, Thanos, Doctor Strange, Doctor Doom) và DC (Superman, Batman, Wonder Woman), mỗi nhân vật có chiêu riêng kèm hiệu ứng và tiếng (ném búa, bắn tơ, tia repulsor, khiên phép, cổng không gian, búng tay...).
 ---
 
 # Nhân vật chibi + hoạt ảnh
@@ -44,6 +44,17 @@ Cần: Python 3.10+, `pip install cairosvg pillow numpy`, `brew install cairo`, 
 6. Xem lại cả đoạn liền mạch (tạo bảng khung bằng ffmpeg `tile`) rồi mới bàn giao.
    Lỗi logic thị giác giữa các nhịp chỉ mắt mới thấy.
 
+## Quy trình 3 — Phim ngắn có thoại (dọc 9:16, lồng tiếng)
+
+1. Đọc `references/phim-ngan.md`.
+2. Tách từng câu thoại trong file ghi âm (`silencedetect`), đối chiếu với kịch bản.
+3. Nhân vật chưa có thì vẽ theo Quy trình 1. Nhân vật tháo mặt nạ / đổi đồ thì dùng `Look.alt`.
+4. Viết file cảnh (mẫu `scenes/mau_phim_doc.py`):
+   - thoại: `add_line(...)`;
+   - bàn, biển, cảnh cận: `Decor`;
+   - khung dọc: `width=1080, height=1920`.
+5. Soi khung từng nhịp, render, kiểm tra bằng `ffprobe` và bảng khung rồi mới bàn giao.
+
 ## Bắt buộc
 
 - Đọc `references/so-loi.md` trước khi sửa code. Gặp lỗi mới → **ghi thêm vào sổ lỗi**
@@ -61,16 +72,17 @@ Cần: Python 3.10+, `pip install cairosvg pillow numpy`, `brew install cairo`, 
 | `scripts/chibi/style.py` | mọi số đo (đơn vị D) và màu |
 | `scripts/chibi/parts.py` | thân, đầu, tai, mặt 6 biểu cảm, ký hiệu, bàn tay |
 | `scripts/chibi/character.py` | `Look` (trang phục) + `Pose` (tư thế) → 3 lớp |
-| `scripts/chibi/cast/` | dàn nhân vật theo nhóm (`marvel.py`, `dc.py`; `common.py` tóc/râu/áo dùng chung) |
+| `scripts/chibi/cast/` | dàn nhân vật theo nhóm (`marvel.py`, `dc.py`, `doi_thuong.py` người thường; `common.py` tóc/râu/áo dùng chung) |
 | `scripts/chibi/motion.py` | thư viện động tác |
 | `scripts/chibi/chieu.py`, `chieu_dc.py` | chiêu riêng từng nhân vật (ném búa, bắn tơ, mắt nhiệt, dây thừng...), có `.hit` |
 | `scripts/chibi/fx_chieu.py` | hiệu ứng của chiêu: mandala, cổng, tia, điện, tơ, sóng đất, tan biến |
 | `scripts/chibi/fx_registry.py` | `register_fx`: thêm hiệu ứng mới không phải sửa `scene.py` |
 | `scripts/chibi/fx.py` | khói, bụi, sao va chạm, chữ tượng thanh, sét, bong bóng thoại |
-| `scripts/chibi/scene.py` | cảnh, camera, ghép lớp |
-| `scripts/chibi/audio.py` | tiếng động tổng hợp + trộn |
+| `scripts/chibi/scene.py` | cảnh, camera, ghép lớp; `Caption` phụ đề, `Voice` lồng tiếng, `Decor` bàn ghế / cảnh cận |
+| `scripts/chibi/loi_thoai.py` | `add_line`: thoại = miệng mấp máy + giọng + phụ đề |
+| `scripts/chibi/audio.py` | tiếng động tổng hợp, nhạc nền, trộn thoại (tự hạ nhạc dưới thoại) |
 | `scripts/chibi/kiem_tra.py` | tự kiểm tra các lỗi trong sổ lỗi |
 | `scripts/xuat_nhan_vat.py` | xuất bảng biểu cảm + dàn nhân vật |
 | `scripts/dung_canh.py` | soi khung / render MP4 |
-| `scripts/scenes/` | cảnh mẫu: `mau_thor_loki.py`, `trinh_dien_chieu.py` (Marvel), `trinh_dien_dc.py` (DC) |
+| `scripts/scenes/` | cảnh mẫu: `mau_thor_loki.py`, `trinh_dien_chieu.py` (Marvel), `trinh_dien_dc.py` (DC), `mau_phim_doc.py` (phim dọc có thoại) |
 | `scripts/tests/` | `python3 -m pytest scripts/tests` |

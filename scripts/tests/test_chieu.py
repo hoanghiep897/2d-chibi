@@ -93,8 +93,10 @@ def test_every_registered_effect_uses_a_known_layer() -> None:
 
 
 @pytest.mark.unit
-def test_every_character_has_a_signature_move() -> None:
-    assert set(C.CHIEU_THEO_NHAN_VAT) == set(CAST)
+def test_every_hero_has_a_signature_move() -> None:
+    from chibi.cast import GROUPS
+    heroes = set(CAST) - set(GROUPS["doi_thuong"])   # everyday people need no moves
+    assert set(C.CHIEU_THEO_NHAN_VAT) == heroes
 
 
 @pytest.mark.unit

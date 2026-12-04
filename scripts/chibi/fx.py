@@ -165,8 +165,35 @@ def title_card(w: float, h: float, words: str, sub: str, lt: float, life: float,
     s = _pop(lt, 0.1)
     out_u = max(0.0, (lt - (life - 0.2)) / 0.2)
     y = h * 0.2 + out_u * h * 0.2
-    size = h * 0.11
-    main = text(0, 0, words, size, color, stroke=S.INK, sw=size * 0.14)
-    subtitle = text(0, size * 0.65, sub, size * 0.38, S.WHITE, stroke=S.INK, sw=size * 0.08) if sub else ""
+    lines = words.split("\n")  # "\n" splits a long title (vertical 9:16 frames)
+    size = min(h * 0.11, 0.92 * w / (0.68 * max(len(x) for x in lines)))
+    main = "".join(text(0, i * size * 1.0, line, size, color, stroke=S.INK, sw=size * 0.14)
+                   for i, line in enumerate(lines))
+    sub_y = (len(lines) - 1) * size + size * 0.65
+    subtitle = text(0, sub_y, sub, size * 0.38, S.WHITE, stroke=S.INK, sw=size * 0.08) if sub else ""
     return group(main + subtitle, f"translate({n(w / 2)} {n(y)}) rotate(-3) scale({n(s)})",
                  f'opacity="{n(1 - out_u)}"')
+
+
+def wrap(words: str, max_chars: int) -> list[str]:
+    lines, cur = [], ""
+    for wd in words.split():
+        if cur and len(cur) + 1 + len(wd) > max_chars:
+            lines.append(cur)
+            cur = wd
+        else:
+            cur = f"{cur} {wd}".strip()
+    return lines + ([cur] if cur else [])
+
+
+def caption(w: float, h: float, words: str, lt: float, life: float, y_frac: float = 0.8) -> str:
+    """Screen-space subtitle: white bold text, ink outline, wrapped to the frame width."""
+    if lt < 0 or lt > life:
+        return ""
+    size = min(w, h) * 0.068
+    lines = wrap(words, max(8, int(0.88 * w / (size * 0.56))))
+    s = 0.92 + 0.08 * min(1.0, lt / 0.08)
+    body = "".join(text(0, i * size * 1.18, line, size, S.WHITE, stroke=S.INK, sw=size * 0.2, weight="800")
+                   for i, line in enumerate(lines))
+    y = h * y_frac - (len(lines) - 1) * size * 0.59
+    return group(body, f"translate({n(w / 2)} {n(y)}) scale({n(s)})")

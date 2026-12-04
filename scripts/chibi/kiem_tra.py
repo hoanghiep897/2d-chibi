@@ -90,7 +90,13 @@ def check_expressions(look: Look) -> str | None:
 
 def check_looks(looks: list[Look]) -> list[str]:
     checks = (check_expressions, check_prop_above_hand, check_proportion, check_eyes_visible)
-    return [msg for look in looks for c in checks if (msg := c(look))]
+    seen, every = set(), []
+    for look in looks:  # second costumes (Look.alt) are checked too
+        for lk in (look, look.alt):
+            if lk is not None and lk.key not in seen:
+                seen.add(lk.key)
+                every.append(lk)
+    return [msg for look in every for c in checks if (msg := c(look))]
 
 
 # ── Scene checks ────────────────────────────────────────────────────────────

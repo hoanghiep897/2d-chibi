@@ -43,6 +43,7 @@ class Look:
     scale: float = 1.0
     humanoid: bool = True
     tags: tuple[str, ...] = field(default_factory=tuple)
+    alt: "Look | None" = None             # second costume, worn while Pose.alt (unmasked, phone dead...)
 
 
 @dataclass(frozen=True)
@@ -58,6 +59,8 @@ class Pose:
     prop_rot: float = 0.0
     show_prop: bool = True
     glow: float = 0.0                     # 0..1, for props that light up
+    mouth: str = ""                       # override the expression's mouth ("talk" while speaking)
+    alt: bool = False                     # wear Look.alt / props switch to their second state
 
     def with_(self, **kw: object) -> "Pose":
         return replace(self, **kw)
@@ -85,7 +88,7 @@ def _head_group(look: Look, pose: Pose, uid: str) -> str:
     if look.mask_eyes:  # mask pattern goes under the lenses
         inner += extra + parts.face(pose.expr, eyes="none") + look.mask_eyes(uid, pose)
     else:
-        inner += parts.face(pose.expr) + extra
+        inner += parts.face(pose.expr, mouth=pose.mouth) + extra
     if look.hair_front:
         inner += look.hair_front(uid, pose)
     if look.headwear:
@@ -99,6 +102,8 @@ def _head_group(look: Look, pose: Pose, uid: str) -> str:
 def draw(look: Look, pose: Pose | None = None, uid: str = "a") -> Layers:
     """Draw one character in actor-local D units (origin = bottom centre)."""
     pose = pose or Pose()
+    if pose.alt and look.alt:
+        look = look.alt
     hand_fill = look.hand_fill or look.skin
 
     back = look.cape(uid, pose) if look.cape else ""

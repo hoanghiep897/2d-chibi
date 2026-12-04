@@ -46,7 +46,8 @@ def magic_circle(x: float, y: float, r: float, rot: float, opacity: float = 1.0)
     return group(body, extra=f'opacity="{n(opacity)}"')
 
 
-def portal(x: float, y: float, r: float, lt: float, inside: str = "#9fd3ff") -> str:
+def portal(x: float, y: float, r: float, lt: float, inside: str = "#9fd3ff",
+           ring: str = MAGIC) -> str:
     """Ring of orange sparks around a window to somewhere else (taller than wide)."""
     if r <= 0.01:
         return ""
@@ -65,8 +66,8 @@ def portal(x: float, y: float, r: float, lt: float, inside: str = "#9fd3ff") -> 
                             ELECTRIC, stroke=None)
                      for a, d in ((rng.uniform(0, math.tau), rng.uniform(1.0, 1.35)) for _ in range(8)))
     halo = (f'<ellipse cx="{n(x)}" cy="{n(y)}" rx="{n(r * 0.7)}" ry="{n(r * 1.08)}" fill="none" '
-            f'stroke="{MAGIC}" stroke-width="{n(r * 0.18)}" opacity="0.35"/>')
-    return halo + window + path(sparks, stroke=MAGIC, sw=0.045) + flying
+            f'stroke="{ring}" stroke-width="{n(r * 0.18)}" opacity="0.35"/>')
+    return halo + window + path(sparks, stroke=ring, sw=0.045) + flying
 
 
 def beam(x0: float, y0: float, x1: float, y1: float, width: float, color: str = REPULSOR) -> str:

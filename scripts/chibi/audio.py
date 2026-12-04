@@ -6,7 +6,9 @@ passing --sfx-dir to dung_canh.py (recorded sounds may need credits: so-loi.md #
 
 from __future__ import annotations
 
+import subprocess
 import wave
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -192,9 +194,77 @@ def heat() -> np.ndarray:
     return (hum + sizzle) * np.minimum(1, t / 0.05) * np.minimum(1, (sec - t) / 0.2)
 
 
+def step() -> np.ndarray:
+    """One soft footstep (running = several in a row)."""
+    sec = 0.12
+    return _lowpass(_noise(sec), 30) * _env(int(sec * SR), 0.002, 4) * 1.6
+
+
+def scribble() -> np.ndarray:
+    """Marker on glossy paper: two quick squeaky strokes."""
+    sec = 0.4
+    t = _t(sec)
+    strokes = (np.sin(2 * np.pi * 2.5 * t / sec * 2) > 0).astype(float) * np.minimum(1, (sec - t) / 0.05)
+    return _lowpass(_noise(sec), 3) * strokes * 0.35
+
+
 SOUNDS = {f.__name__: f for f in (whoosh, punch, smash, thud, land, jump, poof, thunder, startle, pop,
                                    laser, charge, zap, clang, thwip, snap, magic, portal, rumble, crumble,
-                                   whip, heat)}
+                                   whip, heat, step, scribble)}
+
+
+@lru_cache(maxsize=64)
+def load_clip(path: str) -> np.ndarray:
+    """Decode any audio file (mp3, wav, m4a...) to mono float at SR, via ffmpeg."""
+    if not Path(path).exists():
+        raise FileNotFoundError(f"Không thấy file âm thanh: {path}")
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],
+                         check=True, capture_output=True).stdout
+    return np.frombuffer(raw, dtype=np.float32).astype(float)
+
+
+def clip_duration(path: str) -> float:
+    return len(load_clip(path)) / SR
+
+
+@lru_cache(maxsize=64)
+def loudness_on_twos(path: str, fps: int = 24) -> tuple[float, ...]:
+    """Loudness per held drawing (2 frames), normalised 0..1: drives the lip flap."""
+    x = load_clip(path)
+    win = int(SR * 2 / fps)
+    rms = [float(np.sqrt(np.mean(x[i:i + win] ** 2))) for i in range(0, len(x), win)]
+    peak = max(rms) or 1.0
+    return tuple(r / peak for r in rms)
+
+
+def music_bed(duration: float, bpm: float = 104.0, seed: int = 2) -> np.ndarray:
+    """Light plucked loop (I-vi-IV-V) to sit under dialogue. Original, synthesised."""
+    beat = 60 / bpm
+    chords = ((261.6, 329.6, 392.0), (220.0, 261.6, 329.6), (174.6, 220.0, 261.6), (196.0, 246.9, 293.7))
+    track = np.zeros(int((duration + 2) * SR))
+    rng = np.random.default_rng(seed)
+
+    def pluck(f: float, sec: float, amp: float) -> np.ndarray:
+        t = _t(sec)
+        tone = np.sin(2 * np.pi * f * t) + 0.35 * np.sin(4 * np.pi * f * t) + 0.12 * np.sin(6 * np.pi * f * t)
+        return tone * np.exp(-t * 6) * amp
+
+    i, t = 0, 0.0
+    while t < duration:
+        chord = chords[(i // 8) % 4]
+        note = chord[[0, 1, 2, 1][i % 4]] * (2 if i % 8 >= 4 else 1)
+        clip = pluck(note, beat * 1.5, 0.22 + rng.uniform(-0.03, 0.03))
+        if i % 4 == 0:  # bass on the downbeat
+            clip = clip + pluck(chord[0] / 2, beat * 2, 0.35)[: len(clip)]
+        a = int(t * SR)
+        end = min(len(track), a + len(clip))
+        track[a:end] += clip[: end - a]
+        i += 1
+        t += beat / 2
+    fade = np.minimum(1, np.minimum(np.arange(len(track)) / (SR * 1.0),
+                                    (int(duration * SR) - np.arange(len(track))) / (SR * 1.5)))
+    return track * np.clip(fade, 0, 1)
+
 
 
 def _load_wav(p: Path) -> np.ndarray:
@@ -209,9 +279,13 @@ def _load_wav(p: Path) -> np.ndarray:
 
 
 def mix(events: list[tuple[float, str]], duration: float, out: Path,
-        sfx_dir: Path | None = None) -> Path:
-    """Place each (time, name) sound on a timeline and write a 16-bit stereo wav."""
+        sfx_dir: Path | None = None, voices: list[tuple[float, str, float]] = (),
+        music: float = 0.0) -> Path:
+    """Place each (time, name) sound on a timeline and write a 16-bit stereo wav.
+    voices: (time, audio file, gain) dialogue clips. With voices, SFX drop to 60%
+    and the music bed (music = its level, 0 = none) ducks to 40% under every line."""
     track = np.zeros(int((duration + 2) * SR))
+    sfx_gain = 0.6 if voices else 1.0
     for t, name in events:
         custom = sfx_dir / f"{name}.wav" if sfx_dir else None
         if custom and custom.exists():
@@ -222,7 +296,17 @@ def mix(events: list[tuple[float, str]], duration: float, out: Path,
             raise ValueError(f"Không có âm thanh '{name}'. Có sẵn: {sorted(SOUNDS)}")
         i = int(t * SR)
         end = min(len(track), i + len(clip))
+        track[i:end] += clip[: end - i] * sfx_gain
+    duck = np.ones(len(track))
+    for t, path, gain in voices:
+        clip = load_clip(str(path)) * gain
+        i = int(t * SR)
+        end = min(len(track), i + len(clip))
         track[i:end] += clip[: end - i]
+        duck[max(0, i - SR // 10):end + SR // 5] = 0.4
+    if music > 0:
+        duck = np.convolve(duck, np.ones(SR // 10) / (SR // 10), mode="same")  # soft duck edges
+        track += music_bed(duration)[: len(track)] * music * duck
     track = np.tanh(track * 1.2) * 0.8  # soft limiter
     track = track[: int(duration * SR)]
     pcm = (np.repeat(track[:, None], 2, axis=1) * 32767).astype(np.int16)

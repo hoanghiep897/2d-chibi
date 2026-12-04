@@ -90,3 +90,27 @@ Các lỗi đánh dấu [video] là bài học từ video gốc; [demo] là lỗ
 ### 16. Cú bay/nhảy có thời lượng lẻ khung, hình cuối lơ lửng 0,001D [demo]
 - **Nguyên nhân:** 1,2 s = 28,8 khung; vẽ on twos nên hình giữ cuối không rơi đúng lúc kết thúc.
 - **Sửa:** thời lượng chiêu có nhảy/bay là bội của 1/12 s (1,25 s). Test `test_flying_punch_*` bắt lỗi này.
+
+### 17. Hiệu ứng chiêu không hiện trong cảnh phim [demo]
+- **Triệu chứng:** cổng không gian, tia điện gọi bằng `Effect(name="portal")` không vẽ gì.
+- **Nguyên nhân:** hiệu ứng chiêu chỉ được đăng ký khi `chibi.chieu` được import; file phim không import.
+- **Sửa:** `scene.py` tự import `chieu` ở cuối file. Thêm file chiêu mới thì import nó trong `chieu.py`.
+
+### 18. `Effect(23.4, "arcs", ...)` báo lỗi cộng float với str [demo]
+- **Nguyên nhân:** mọi Action có `dur` là tham số thứ hai; "arcs" bị gán vào `dur`.
+- **Sửa:** gọi `Effect` bằng tên tham số: `Effect(t, name="arcs", x=..., y=...)`.
+
+### 19. Khói và chữ tượng thanh to tràn khung trong cảnh cận [demo]
+- **Sửa:** `smoke` nhận `size` (mặc định 1,3), `word` nhận `size` (mặc định 0,7). Ở zoom 2 trở lên
+  dùng khoảng 0,3. Luôn soi khung cận trước khi render.
+
+### 20. Đạo cụ cầm tay che mất bàn tay khi với ra [demo]
+- **Triệu chứng:** Doom với tay về phía điện thoại, nhưng chỉ thấy chiếc mặt nạ, không thấy tay.
+- **Sửa:** cất đạo cụ trước nhịp đó: `SetPose(t, pose=(("show_prop", False),))`.
+
+### 21. Câu thoại im lặng trong phim, miệng vẫn mấp máy theo phụ đề [phim]
+- **Triệu chứng:** 4/8 file cắt từ ghi âm có đỉnh -91 dB; phim vẫn render, nhạc nền che mất chỗ trống.
+- **Nguyên nhân:** cắt mp3 bằng `-ss` đặt sau `-i` gần cuối file cho ra toàn số 0.
+- **Sửa:** cắt bằng bộ lọc đã giải mã: `-af "atrim=start=S:end=E,asetpts=PTS-STARTPTS"`.
+  `add_line` giờ báo lỗi nếu clip có đỉnh dưới khoảng -40 dBFS. Sau khi render, đo
+  `volumedetect` từng câu, đừng chỉ đo cả bài.

@@ -67,6 +67,9 @@ Chọn 1–2 dấu hiệu ai cũng nhận ra, đúng như cách dàn Marvel đan
 | Black Widow | tóc đỏ, đồ đen, khoá thắt lưng hình đồng hồ cát đỏ |
 | Thanos | da tím, nếp cằm, giáp vàng, găng vô cực có 6 viên đá |
 | Doctor Strange | tóc đen vuốt, tóc mai bạc, ria + chòm râu nhọn, áo choàng đỏ cổ dựng, áo xanh, Mắt Agamotto |
+| Doctor Doom | mặt nạ sắt (mắt khe, lưới miệng), mũ trùm + áo choàng xanh lá, áo giáp bạc; `alt` = bỏ mặt nạ, mặt giống Tony |
+| Iron Man (giáp) | mũ đỏ, tấm che mặt vàng, mắt khe sáng xanh |
+| Cậu bé / Mẹ (`doi_thuong.py`) | trẻ con = `scale=0.8`, không đổi tỉ lệ đầu–thân |
 | Superman | lọn tóc xoăn trước trán, khiên chữ S vàng-đỏ, áo xanh, áo choàng + ủng đỏ |
 | Batman | mũ trùm tai nhọn, mắt trắng hình khe, cằm hở da, logo dơi trong ô vàng, thắt lưng vàng, áo choàng mép lượn sóng |
 | Wonder Woman | tóc đen dài, vương miện vàng sao đỏ, chữ W vàng trên ngực, váy xanh sao trắng, cuộn dây vàng |

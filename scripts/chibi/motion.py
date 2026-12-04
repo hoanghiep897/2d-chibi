@@ -157,6 +157,13 @@ WALK_CYCLE = 20 / S.FPS   # 20 frames per cycle, body dips twice per cycle
 @dataclass(frozen=True)
 class Walk(Action):
     dx: float = 2.0
+    steps: bool = False       # footstep sounds, two per walk cycle
+
+    def events(self, st: State) -> list[Event]:
+        if not self.steps:
+            return []
+        k = max(1, int(self.dur / (WALK_CYCLE / 2)))
+        return [Event(self.start + i * WALK_CYCLE / 2, "sfx", "step") for i in range(k)]
 
     def during(self, st: State, lt: float) -> State:
         q = on_twos(lt)
@@ -409,3 +416,175 @@ class Say(Action):
     def events(self, st: State) -> list[Event]:
         return [Event(self.start, "fx", "bubble", dur=self.dur, params=(("words", self.words),), follow=True),
                 Event(self.start, "sfx", "pop")]
+
+
+# ── Dialogue, costume, entrances (short films) ──────────────────────────────
+
+
+@dataclass(frozen=True)
+class Talk(Action):
+    """Lip flap driven by the loudness of the voice clip, held on twos.
+    Leave dur at 0 to use the clip's length. Masked faces simply show nothing."""
+    clip: str = ""
+    wide: bool = False        # shouting / excited: bigger open mouth
+    threshold: float = 0.2
+
+    def __post_init__(self) -> None:
+        if self.dur == 0 and self.clip:
+            from .audio import clip_duration
+            object.__setattr__(self, "dur", clip_duration(self.clip))
+
+    def during(self, st: State, lt: float) -> State:
+        from .audio import loudness_on_twos
+        levels = loudness_on_twos(self.clip, S.FPS)
+        i = int(lt * S.FPS) // 2
+        is_open = i < len(levels) and levels[i] > self.threshold
+        if is_open:
+            return st.posed(mouth="talk_wide" if self.wide else "talk", head_dy=-0.015)
+        return st.posed(mouth="closed" if st.pose.expr == "binh_thuong" else "")
+
+
+@dataclass(frozen=True)
+class SetAlt(Action):
+    """Switch to the look's second costume (Look.alt) or the prop's second state."""
+    alt: bool = True
+
+    def commit(self, st: State) -> State:
+        return st.posed(alt=self.alt)
+
+
+@dataclass(frozen=True)
+class Unmask(Action):
+    """Hand up to the face, swap to Look.alt at the top, hand comes down holding
+    whatever the alt look's prop is (the mask)."""
+    dur: float = 1.25
+    face: tuple[float, float] = (-0.42, -0.92)   # front-hand offset that reaches the face
+
+    def during(self, st: State, lt: float) -> State:
+        u = held_u(lt, self.dur)
+        if u < 0.4:
+            k = ease_in_out(u / 0.4)
+        elif u < 0.55:
+            k = 1.0
+        else:
+            k = 1 - ease_in_out((u - 0.55) / 0.45)
+        hand = (self.face[0] * k, self.face[1] * k)
+        return st.posed(hand_front=hand, alt=u >= 0.45, show_prop=u >= 0.45 or st.pose.alt)
+
+    def commit(self, st: State) -> State:
+        return st.posed(alt=True)
+
+    def events(self, st: State) -> list[Event]:
+        return [Event(self.start + self.dur * 0.45, "sfx", "pop")]
+
+
+@dataclass(frozen=True)
+class DropIn(Action):
+    """Land from the sky: falls in from `height` above, squashes, dust and a thud."""
+    height: float = 7.0
+    dur: float = 0.75
+    teleport = True
+
+    def during(self, st: State, lt: float) -> State:
+        u = held_u(lt, self.dur)
+        if u < 0.6:
+            return st.with_(y=st.y - self.height * (1 - (u / 0.6) ** 2), visible=True, sy=1.08)
+        return st.with_(visible=True, sy=0.84 + 0.16 * (u - 0.6) / 0.4, sx=1.1 - 0.1 * (u - 0.6) / 0.4)
+
+    def commit(self, st: State) -> State:
+        return st.with_(visible=True)
+
+    def events(self, st: State) -> list[Event]:
+        land = self.start + self.dur * 0.6
+        return [Event(self.start, "sfx", "whoosh"), Event(land, "sfx", "land"),
+                Event(land, "fx", "dust", st.x, 0.0, dur=0.5),
+                Event(land, "shake", "land", params=(("amp", 0.1),), dur=0.25)]
+
+
+@dataclass(frozen=True)
+class LiftOff(Action):
+    """Crouch, then shoot up out of frame; ends invisible."""
+    height: float = 9.0
+    dur: float = 0.75
+    teleport = True
+
+    def during(self, st: State, lt: float) -> State:
+        u = held_u(lt, self.dur)
+        if u < 0.25:
+            return st.with_(sy=0.86, sx=1.08)
+        k = (u - 0.25) / 0.75
+        return st.with_(y=st.y - self.height * k * k, sy=1.1)
+
+    def commit(self, st: State) -> State:
+        return st.with_(visible=False)
+
+    def events(self, st: State) -> list[Event]:
+        go = self.start + self.dur * 0.25
+        return [Event(go, "sfx", "jump"), Event(go, "sfx", "whoosh"), Event(go, "fx", "dust", st.x, 0.0, dur=0.5)]
+
+
+@dataclass(frozen=True)
+class Effect(Action):
+    """Fire one effect (and an optional sound) at a world position: sparks, smoke, portal."""
+    name: str = "smoke"
+    x: float = 0.0
+    y: float = -1.0
+    life: float = 0.6
+    sound: str = ""
+    params: tuple = ()
+
+    def events(self, st: State) -> list[Event]:
+        out = [Event(self.start, "fx", self.name, self.x, self.y, dur=self.life, params=self.params)]
+        return out + ([Event(self.start, "sfx", self.sound)] if self.sound else [])
+
+
+@dataclass(frozen=True)
+class Reach(Action):
+    """Ease the front hand to an offset (point, hold out a phone, reach for something),
+    hold it, then ease back. back=False keeps the hand there afterwards."""
+    to: tuple[float, float] = (0.3, -0.2)
+    dur: float = 1.0
+    ease: float = 0.25
+    back: bool = True
+
+    def _k(self, lt: float) -> float:
+        q = on_twos(lt)
+        k = min(1.0, q / self.ease)
+        if self.back:
+            k = min(k, max(0.0, (self.dur - TWOS - q) / self.ease))
+        return ease_in_out(max(0.0, min(1.0, k)))
+
+    def during(self, st: State, lt: float) -> State:
+        k = self._k(lt)
+        return st.posed(hand_front=(self.to[0] * k, self.to[1] * k))
+
+    def commit(self, st: State) -> State:
+        return st if self.back else st.posed(hand_front=self.to)
+
+
+@dataclass(frozen=True)
+class Scribble(Action):
+    """Head down, hand writing small loops at `at` (signing, drawing)."""
+    at: tuple[float, float] = (0.25, -0.3)
+    dur: float = 2.0
+    seed: int = 4
+
+    def during(self, st: State, lt: float) -> State:
+        i = int(lt * S.FPS) // 2
+        rng = random.Random(self.seed * 1000 + i)
+        jx, jy = rng.uniform(-0.04, 0.04), rng.uniform(-0.02, 0.02)
+        return st.posed(hand_front=(self.at[0] + jx, self.at[1] + jy), head_dy=0.07, head_rot=8.0,
+                        prop_rot=rng.uniform(-8, 8))
+
+    def events(self, st: State) -> list[Event]:
+        return [Event(self.start + i * 0.45, "sfx", "scribble") for i in range(int(self.dur / 0.45))]
+
+
+@dataclass(frozen=True)
+class SetPose(Action):
+    """Change pose fields for good from t on (put a prop away, keep a hand up...).
+    Example: SetPose(14.0, pose=(("show_prop", False),))"""
+    pose: tuple = ()
+
+    def commit(self, st: State) -> State:
+        return st.posed(**dict(self.pose))

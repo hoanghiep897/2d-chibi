@@ -28,6 +28,9 @@ các preset được biến tấu: đi bộ = thân nhún + nghiêng + trượt 
 `Actor.state_at(t)` cộng dồn các động tác theo thứ tự: động tác sau **luôn** bắt đầu
 từ chỗ động tác trước kết thúc. Chỉ `PoofIn` được đặt vị trí tuyệt đối.
 
+Phim ngắn có thoại còn có thêm `Talk`, `Unmask`, `SetAlt`, `SetPose`, `DropIn`, `LiftOff`,
+`Reach`, `Scribble`, `Effect`: xem `phim-ngan.md`.
+
 ## Bố cục cảnh
 
 - Đơn vị thế giới là D, mặt đất y = 0. Khung 1920×1080 với `d_px=165` rộng ≈ 11,6D.
@@ -64,7 +67,8 @@ nền → bóng, vệt tốc độ, bóng mờ → áo choàng, tay sau → thâ
 ## Âm thanh (`chibi/audio.py`)
 
 Tổng hợp bằng numpy: `whoosh punch smash thud land jump poof thunder startle pop`,
-thêm cho chiêu riêng: `laser charge zap clang thwip snap magic portal rumble crumble whip heat`.
+thêm cho chiêu riêng: `laser charge zap clang thwip snap magic portal rumble crumble whip heat step scribble`,
+cùng `music_bed` (nhạc nền tổng hợp, tự hạ dưới thoại).
 Động tác tự đặt tiếng đúng khung va chạm. Muốn tiếng thật: để `<tên>.wav` vào một thư mục
 và chạy `dung_canh.py ... --sfx-dir <thư-mục>`, nhớ ghi nguồn nếu giấy phép yêu cầu.
 Âm thanh tổng hợp nghe khá "game"; cần tiếng đã tai hơn thì tự tuyển thêm.

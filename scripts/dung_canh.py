@@ -71,7 +71,8 @@ def render_video(scene: Scene, scene_path: Path, out: Path, workers: int, scale:
                     print(f"  khung {k}/{len(jobs)}", flush=True)
         print(f"  đã vẽ {len(jobs)} khung trong {time.time() - t0:.0f}s")
         wav = audio.mix([(e.t, e.name) for e in scene.sound_events()], scene.duration,
-                        tmp / "sfx.wav", sfx_dir)
+                        tmp / "sfx.wav", sfx_dir,
+                        voices=[(v.t, v.path, v.gain) for v in scene.voices], music=scene.music)
         out.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(scene.fps),
                         "-i", str(tmp / "%05d.png"), "-i", str(wav),

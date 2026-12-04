@@ -414,7 +414,8 @@ class PortalStep(Action):
 def _portal(scene, actor, e: Event, t: float) -> str:  # noqa: ANN001
     lt = t - e.t
     k = min(1.0, lt / 0.2) * min(1.0, (e.dur - lt) / 0.2)
-    return F.portal(e.x, e.y, 1.25 * max(k, 0.0), lt)
+    return F.portal(e.x, e.y, _p(e, "r", 1.25) * max(k, 0.0), lt, str(e.param("inside", "#9fd3ff")),
+                    str(e.param("ring", F.MAGIC)))
 
 
 # ── Who knows which moves ───────────────────────────────────────────────────
@@ -429,6 +430,8 @@ CHIEU_THEO_NHAN_VAT: dict[str, tuple[str, ...]] = {
     "black_widow": ("WidowBite", "JumpFlip"),
     "thanos": ("Snap", "Punch"),
     "doctor_strange": ("MagicShield", "PortalStep"),
+    "iron_man_armor": ("RepulsorBlast", "DropIn/LiftOff"),
+    "doctor_doom": ("Unmask", "Effect(name='arcs') tia điện", "Effect(name='portal') cổng xanh"),
 }
 
 __all__ = ["HammerThrow", "ShieldThrow", "RepulsorBlast", "WebShot", "WidowBite", "GroundSmash",

@@ -81,6 +81,34 @@ class Title:
     sub: str = ""
 
 
+@dataclass(frozen=True)
+class Caption:
+    """Subtitle in screen space (dialogue text)."""
+    t: float
+    dur: float
+    words: str
+
+
+@dataclass(frozen=True)
+class Voice:
+    """A dialogue clip mixed into the soundtrack at t (any audio file ffmpeg reads)."""
+    t: float
+    path: str
+    gain: float = 1.0
+
+
+@dataclass(frozen=True)
+class Decor:
+    """A set piece or prop that is not an actor: table, sign, close-up insert.
+    draw(scene, t) -> svg, in world units (screen=False) or screen pixels (screen=True),
+    visible from t0 to t1, slotted into `layer` (fx_under sits above bodies, below hands)."""
+    t0: float
+    t1: float
+    draw: Callable[["Scene", float], str]
+    layer: str = "background"
+    screen: bool = False
+
+
 @dataclass
 class Scene:
     duration: float
@@ -88,6 +116,11 @@ class Scene:
     actors: list[Actor] = field(default_factory=list)
     cam_keys: list[CamKey] = field(default_factory=list)
     titles: list[Title] = field(default_factory=list)
+    captions: list[Caption] = field(default_factory=list)
+    voices: list[Voice] = field(default_factory=list)
+    decor: list[Decor] = field(default_factory=list)
+    music: float = 0.0        # level of the synthesised music bed, 0 = none
+    caption_y: float = 0.8    # subtitle line, fraction of screen height
     width: int = 1920
     height: int = 1080
     fps: int = S.FPS
@@ -167,13 +200,14 @@ class Scene:
         st = actor.state_at(t)
         k = actor.look.scale
         if e.name == "smoke":
-            return "fx_under", fx.smoke_cloud(e.x, e.y, lt, 1.3 * k, e.dur)
+            return "fx_under", fx.smoke_cloud(e.x, e.y, lt, float(e.param("size", 1.3)) * k, e.dur)
         if e.name == "dust":
             return "fx_under", fx.dust(e.x, e.y, lt)
         if e.name == "star":
             return "impact", fx.impact_star(e.x, e.y, lt, float(e.param("size", 0.5)), e.dur)
         if e.name == "word":
-            return "text", fx.onomatopoeia(e.x, e.y, str(e.param("word")), lt, e.dur)
+            return "text", fx.onomatopoeia(e.x, e.y, str(e.param("word")), lt, e.dur,
+                                           size=float(e.param("size", 0.7)))
         if e.name == "speed_lines":
             return "shadows", fx.speed_lines(st.x, st.y, int(e.param("dir", 1)), lt, e.dur)
         if e.name == "ghosts":
@@ -195,6 +229,9 @@ class Scene:
         world: dict[str, list[str]] = {name: [] for name in self.layer_order}
         screen: dict[str, list[str]] = {name: [] for name in self.layer_order}
         world["background"].append(self.background(self))
+        for d in self.decor:
+            if d.t0 <= t < d.t1:
+                (screen if d.screen else world)[d.layer].append(d.draw(self, t))
         for actor in self.actors:
             st = actor.state_at(t)
             if not st.visible or st.alpha <= 0:
@@ -218,6 +255,9 @@ class Scene:
         for ti in self.titles:
             screen["text"].append(fx.title_card(self.width, self.height, ti.words, ti.sub,
                                                 t - ti.t, ti.dur))
+        for c in self.captions:
+            screen["text"].append(fx.caption(self.width, self.height, c.words, t - c.t, c.dur,
+                                             self.caption_y))
         screen["overlay"].append(fx.screen_flash(self.width, self.height, flash))
 
         cx, cy, z = self.camera_at(t)
@@ -234,3 +274,8 @@ class Scene:
 
 def frame_times(scene: Scene) -> list[float]:
     return [i / scene.fps for i in range(int(math.ceil(scene.duration * scene.fps)))]
+
+
+# Register every move effect (portal, arcs, beams...) so a scene can fire them with
+# Effect(...) without importing chieu itself (so-loi.md #17).
+from . import chieu as _chieu  # noqa: E402,F401
