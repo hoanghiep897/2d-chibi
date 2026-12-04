@@ -1,0 +1,69 @@
+# Hoạt ảnh: động tác, camera, hiệu ứng, âm thanh
+
+Nhịp lấy theo các nút preset của Adobe Animate, chạy ở **24 khung/giây**, vẽ "on twos"
+(mỗi hình giữ 2 khung, giữ cứng chứ không trượt mượt). Vì nhân vật không có tay chân,
+các preset được biến tấu: đi bộ = thân nhún + nghiêng + trượt ngang, tay và vũ khí đung đưa nhẹ.
+
+## Động tác (`chibi/motion.py`)
+
+| Động tác | Tham số | Nhịp | Giữ lại sau khi xong |
+|---|---|---|---|
+| `Walk(start, dur, dx)` | quãng đường D | chu kỳ 20 khung, thân nhún 2 lần/chu kỳ, nghiêng 4° | vị trí |
+| `Dash(start, dx, dur=0.35)` | | nghiêng 14°, vệt tốc độ + bóng mờ, tiếng vút | vị trí |
+| `JumpFlip(start, dx, dur, height, flips)` | | 15% đầu ngồi lấy đà, lộn 360°, bụi + rung khi tiếp đất | vị trí |
+| `Knockback(start, dx, dur, height, spin)` | | văng theo vòng cung, xoay, tiếp đất có bụi | vị trí |
+| `Shake(start, dur)` | run rẩy | 5 khoá cách 2 khung, lệch ngẫu nhiên, giữ cứng | — |
+| `Nod(start, times)` | gật đầu | xoay 20° quanh cổ, mỗi khoá giữ 3 khung | — |
+| `HeadShake(start, times)` | lắc đầu | ±10°, mỗi khoá 3 khung | — |
+| `Startle(start)` | giật mình | bật lên 3 khung, lửng 3 khung, đáp; dấu "!" | — |
+| `Turn(start)` | quay mặt | bóp ngang 2 khung | hướng mặt |
+| `Expr(start, expr)` | đổi biểu cảm | tức thì | biểu cảm |
+| `PoofOut(start)` / `PoofIn(start, x)` | biến / hiện | khói 0,6 s | ẩn / vị trí mới |
+| `Punch(start, dist, word)` | đấm | lấy đà 15% → vung 20% → giữ → thu | — |
+| `Swing(start, reach, word)` | vung vũ khí | giơ ra sau đầu 40% → đập 15% → giữ | — |
+| `Summon(start)` | gọi sét | giơ đạo cụ, sét đánh xuống ở 25%, đạo cụ sáng | — |
+| `Hold(start, dur, pose=(("show_back_hand", True),))` | giữ một tư thế | | — |
+| `Say(start, words, dur)` | bong bóng thoại | | — |
+
+`Actor.state_at(t)` cộng dồn các động tác theo thứ tự: động tác sau **luôn** bắt đầu
+từ chỗ động tác trước kết thúc. Chỉ `PoofIn` được đặt vị trí tuyệt đối.
+
+## Bố cục cảnh
+
+- Đơn vị thế giới là D, mặt đất y = 0. Khung 1920×1080 với `d_px=165` rộng ≈ 11,6D.
+- Nhân vật có `x` ban đầu và `facing` (+1 phải, −1 trái).
+- 3–4 nhịp, mỗi nhịp 2–4 giây. Cảnh 10–15 giây là vừa.
+
+## Camera (`CamKey(t, cx, cy, zoom)`)
+
+`cx/cy=None` = khung mặc định. Giữa hai khoá camera đi mượt (ease in-out).
+
+| Lúc | Camera |
+|---|---|
+| nhân vật lấy đà | đẩy cận, zoom 1,3–1,4 |
+| nhân vật lao tới | lia ngang theo |
+| va chạm | giật vào nhanh (hai khoá cách nhau 0,15 s), zoom 1,45 |
+| sau va chạm | lùi ra zoom 1,0 |
+| bật nhảy | mở rộng, zoom 0,9 |
+
+Rung khung, chớp trắng đã gắn sẵn vào động tác va chạm / tiếp đất.
+
+## Thứ tự lớp (cố định, đã kiểm tra)
+
+nền → bóng, vệt tốc độ, bóng mờ → áo choàng, tay sau → thân + đầu → khói, bụi
+→ sao va chạm, sét → **tay trước + vũ khí** → chữ, bong bóng, tiêu đề → chớp trắng.
+
+## Hiệu ứng (`chibi/fx.py`)
+
+- Khói: 4 hình lặp, mỗi hình giữ 2 khung; mặt xám nhạt, viền sau xám đậm, viền mực,
+  vài vệt đen, cụm khói nhỏ văng ra. Tự vẽ lại, không dùng file gốc.
+- Sao va chạm vàng 8 cánh, chữ tượng thanh bật lên rồi biến (BỐP!, RẦM!).
+- Sét zig-zag vẽ lại mỗi 2 khung. Bụi tiếp đất trượt ra hai bên.
+- Tiêu đề `Title(t, dur, words, sub)` đập vào màn hình rồi rơi ra.
+
+## Âm thanh (`chibi/audio.py`)
+
+Tổng hợp bằng numpy: `whoosh punch smash thud land jump poof thunder startle pop`.
+Động tác tự đặt tiếng đúng khung va chạm. Muốn tiếng thật: để `<tên>.wav` vào một thư mục
+và chạy `dung_canh.py ... --sfx-dir <thư-mục>`, nhớ ghi nguồn nếu giấy phép yêu cầu.
+Âm thanh tổng hợp nghe khá "game"; cần tiếng đã tai hơn thì tự tuyển thêm.

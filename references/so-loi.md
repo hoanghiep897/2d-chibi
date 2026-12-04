@@ -1,0 +1,63 @@
+# Sổ lỗi đã gặp và cách sửa
+
+Phần quý nhất của skill. Mỗi lần Claude làm sai: sửa xong thì **ghi thêm vào đây**,
+và nếu kiểm tra tự động được thì thêm một hàm vào `chibi/kiem_tra.py`.
+
+Các lỗi đánh dấu [video] là bài học từ video gốc; [demo] là lỗi gặp khi dựng skill này.
+
+---
+
+### 1. "Cải thiện" bị hiểu thành "thêm chi tiết" [video]
+- **Triệu chứng:** hỏi chung "cải thiện bàn tay" → Claude vẽ nắm đấm đủ khớp ngón, lạc phong cách.
+- **Sửa:** bàn tay là đĩa tròn đơn giản (`parts.hand`). Gặp từ mơ hồ → hỏi lại hoặc
+  xin một ảnh mẫu cắt sát đúng chi tiết. Một ảnh giá trị hơn một đoạn mô tả.
+
+### 2. Vũ khí bị bàn tay / thân che [video]
+- **Sửa:** `character.draw` vẽ tay trước rồi mới vẽ đạo cụ, cả hai ở lớp `front`.
+- **Kiểm tra:** `check_prop_above_hand`.
+
+### 3. Nhân vật nhảy về chỗ cũ khi chuyển nhịp [video]
+- **Triệu chứng:** nhịp 3 Ngộ Không đã lao tới, sang nhịp 4 lại đứng chỗ cũ. Xét từng
+  đoạn thì đúng, chỉ xem liền mạch mới thấy.
+- **Sửa:** vị trí cộng dồn qua `Actor.state_at`; động tác không bao giờ đặt x tuyệt đối
+  (trừ `PoofIn`).
+- **Kiểm tra:** `check_scene` so vị trí ngay trước và sau mọi ranh giới động tác.
+
+### 3b. Khung cuối của cú nhảy còn lơ lửng rồi giật xuống [demo]
+- **Triệu chứng:** `check_scene` báo Loki "nhảy 0,63D" đúng lúc tiếp đất.
+- **Nguyên nhân:** vẽ on twos `on_twos(lt) / dur` không bao giờ chạm 1 trước khi động tác
+  kết thúc, nên hình cuối vẫn ở trên không.
+- **Sửa:** `held_u(lt, dur)`: hình giữ cuối cùng chính là tư thế kết thúc.
+
+### 4. Tóc hoặc mũ che mắt [demo, phòng ngừa]
+- **Sửa:** mép mái tóc luôn cao hơn −0,2D (tâm đầu); mắt ở +0,02D.
+- **Kiểm tra:** `check_eyes_visible` so vùng mắt khi có và không có tóc/mũ.
+
+### 5. Bàn tay biến mất đúng lúc chạm má [video]
+- **Nguyên nhân:** sao va chạm vẽ đè lên tay.
+- **Sửa:** thứ tự lớp cố định: thân < sao < tay < chữ (`kiem_tra.LAYER_ORDER`).
+- **Soi:** `dung_canh.py --hits` xuất mọi khung va chạm để mở ra xem.
+
+### 6. Âm thanh miễn phí không phải dùng tuỳ tiện [video]
+- Nhiều bản thu (CC BY) yêu cầu ghi nguồn. Mặc định skill dùng tiếng tổng hợp nên
+  không cần. Dùng `--sfx-dir` với file tải về → lập danh sách ghi nguồn cho mô tả video.
+
+### 7. Chữ tiếng Việt hiện ô vuông [demo]
+- **Triệu chứng:** "Ở đây cơ!", "RẦM!" hiện □ trong khung hình.
+- **Nguyên nhân:** font Arial Black / Arial Rounded thiếu dấu tiếng Việt.
+- **Sửa:** `svg.text` mặc định `Avenir Next, Arial`. Đổi font → kiểm bằng
+  `fc-list :lang=vi family` và soi một khung có chữ.
+
+### 8. Tia sét đánh lệch phía trên đạo cụ 1,6D [demo]
+- **Nguyên nhân:** hiệu ứng tính vị trí tay từ trạng thái *đã áp* tư thế của chính
+  động tác, rồi cộng thêm độ lệch đó lần nữa.
+- **Sửa:** `Actor.events` truyền trạng thái ngay **trước** khi động tác bắt đầu.
+
+### 9. Render treo, tiến trình con 0% CPU [demo]
+- **Nguyên nhân:** `multiprocessing` kiểu `fork` sau khi đã nạp cairo/CoreText → deadlock trên macOS.
+- **Sửa:** `dung_canh.py` dùng `spawn`; mỗi tiến trình con tự nạp lại cảnh. Không đổi lại thành fork.
+
+### 10. cairo không tìm thấy trên macOS [demo]
+- **Triệu chứng:** `OSError: no library called "cairo-2" was found`.
+- **Sửa:** `render.ensure_ready()` tự chạy lại với `DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib`.
+  Vì vậy mọi lệnh phải là file script (không chạy `python3 -c`), và gọi `ensure_ready()` đầu tiên.

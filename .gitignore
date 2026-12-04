@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+# rendered output and inspection stills stay out of the skill
+*.mp4
+kiem-tra-khung/
+out/
+output/
