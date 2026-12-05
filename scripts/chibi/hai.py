@@ -7,7 +7,7 @@
     iron.do(Strain(2.0, dur=1.5))                   # can't lift it: reach down, shake, sweat
     Effect(5.0, name="censor", x=2.0, y=-0.5, life=2.0, params=(("w", 2.4),))   # black bar
 
-Sounds: `fart`, `fart_big`, `pee` (a long hiss), `drip` (chibi/audio.py). Censor a swear word inside a voice clip
+Sounds: `fart`, `fart_big`, `pee` (a soft trickle), `drip`, `gurgle` (stomach) (chibi/audio.py). Censor a swear word inside a voice clip
 with `audio.bleep_span(clip, t0, t1)`; the `bleep` sound is the bare tone.
 """
 
@@ -19,12 +19,14 @@ from dataclasses import dataclass
 
 from .fx_registry import register_fx
 from .motion import Action, Event, State, held_u, on_twos
-from .svg import circle, group, n, path, rect, text
+from .svg import circle, ellipse, group, n, path, poly, rect, text
 
 STINK_GREEN = "#9bc53d"
 STINK_DARK = "#6f9a2a"
 STINK_LINE = "#5d8a1f"
 SWEAT_BLUE = "#7cc6f2"
+TP_WHITE = "#fbfaf6"
+BRAWL_GREY = "#ece8df"
 
 
 def stink_cloud(x: float, y: float, lt: float, size: float = 1.0, life: float = 2.5) -> str:
@@ -164,6 +166,84 @@ def censor_bar(x: float, y: float, w: float, h: float = 0.42) -> str:
         text(x, y + h * 0.18, "CENSORED", h * 0.5, "#ffffff", stroke=None)
 
 
+@dataclass(frozen=True)
+class Bellyache(Action):
+    """Stomach growling: both hands on the belly, hunched over, wobbling; the `gurgle` sound.
+    sweat=True adds drops flying off the head (it is getting urgent)."""
+    dur: float = 1.4
+    sweat: bool = False
+
+    def during(self, st: State, lt: float) -> State:
+        wob = 2.5 * math.sin(lt * 14)
+        return st.with_(rot=st.rot + 4 * st.facing + wob, sy=0.95).posed(
+            hand_front=(-0.22, -0.02), hand_back=(0.12, -0.02), show_back_hand=True, head_dy=0.04)
+
+    def events(self, st: State) -> list[Event]:
+        out = [Event(self.start, "sfx", "gurgle")]
+        if self.sweat:
+            out.append(Event(self.start, "fx", "sweat", dur=self.dur, follow=True))
+        return out
+
+
+def toilet_roll(x: float, y: float, k: float = 1.0) -> str:
+    """A toilet roll lying on its side, centred on (x, y), 0.34 x 0.26 at k=1, with a sheet hanging."""
+    body = rect(-0.17, -0.13, 0.32, 0.26, TP_WHITE, sw=0.03, rx=0.03)
+    sheet = path("M -0.17 0.0 L -0.17 0.24 L -0.04 0.24 L -0.04 0.13", fill=TP_WHITE, sw=0.025)
+    perf = path("M -0.17 0.16 L -0.04 0.16", stroke="#c9c4b8", sw=0.012)
+    quilt = "".join(path(f"M {n(xx)} -0.11 L {n(xx)} 0.11", stroke="#e4e0d6", sw=0.012) for xx in (-0.08, 0.02))
+    end = ellipse(0.15, 0.0, 0.055, 0.13, "#f0eee8", sw=0.03)
+    hole = ellipse(0.15, 0.0, 0.025, 0.055, "#c9a46b", sw=0.015)
+    return group(sheet + perf + body + quilt + end + hole, f"translate({n(x)} {n(y)}) scale({n(k)})")
+
+
+def toilet_roll_prop(uid: str, p) -> str:  # noqa: ANN001
+    """Look.prop: a toilet roll held up in the hand."""
+    return toilet_roll(0.0, -0.16, 0.9)
+
+
+def _star_shape(x: float, y: float, r: float, fill: str) -> str:
+    pts = [(x + math.cos(a) * (r if i % 2 == 0 else r * 0.45), y + math.sin(a) * (r if i % 2 == 0 else r * 0.45))
+           for i, a in enumerate(-math.pi / 2 + j * math.pi / 5 for j in range(10))]
+    return path(poly(pts), fill=fill, sw=0.025)
+
+
+def brawl_cloud(x: float, y: float, lt: float, size: float = 1.0, life: float = 2.0,
+                colors: tuple[str, ...] = ("#c8312e", "#2f5fb3", "#6bab3d")) -> str:
+    """The cartoon fight cloud: a jittering dust ball with fists and feet poking out and
+    stars popping round it. Hide the fighters (Vanish) while it rolls. Held on twos."""
+    if lt < 0 or lt > life:
+        return ""
+    lt = on_twos(lt)
+    beat = round(lt * 12)                                 # a new tangle every 2 frames (round: on_twos floats)
+    rng = random.Random(beat * 7 + int(x * 10))
+    grow = min(1.0, lt / 0.15)
+    fade = 1.0 - max(0.0, (lt - (life - 0.2)) / 0.2)
+    s = size * (0.4 + 0.6 * grow)
+    limbs = ""
+    for i in range(4):
+        a = rng.uniform(0, math.tau)
+        ex, ey = math.cos(a) * 0.95 * s, math.sin(a) * 0.62 * s
+        ox, oy = ex * 1.45, ey * 1.45
+        limbs += path(f"M {n(ex)} {n(ey)} L {n(ox)} {n(oy)}", stroke=colors[i % len(colors)], sw=0.11 * s)
+        if i % 2 == 0:
+            limbs += circle(ox, oy, 0.12 * s, colors[i % len(colors)], sw=0.03)        # fist
+        else:
+            limbs += ellipse(ox, oy, 0.15 * s, 0.08 * s, "#3a3a3a", sw=0.03)          # boot
+    lumps = ""
+    for i in range(9):
+        a = i * math.tau / 9 + rng.uniform(-0.15, 0.15)
+        lumps += circle(math.cos(a) * 0.72 * s, math.sin(a) * 0.45 * s, (0.42 + rng.uniform(-0.05, 0.05)) * s,
+                        BRAWL_GREY, sw=0.035)
+    core = ellipse(0, 0, 0.9 * s, 0.6 * s, BRAWL_GREY, stroke=None)
+    stars = "".join(_star_shape(rng.uniform(-1.1, 1.1) * s, rng.uniform(-0.9, 0.5) * s, 0.13 * s, "#f6d23a")
+                    for _ in range(2))
+    lines = "".join(path(f"M {n(rng.uniform(-0.5, 0.5) * s)} {n(rng.uniform(-0.3, 0.3) * s)} l 0.12 -0.1",
+                         stroke="#8f8a80", sw=0.03) for _ in range(3))
+    dx = 0.04 * s * (1 if beat % 2 else -1)
+    return group(limbs + lumps + core + lines + stars, f"translate({n(x + dx)} {n(y)})",
+                 f'opacity="{n(max(fade, 0.0))}"')
+
+
 @register_fx("stink", "fx_under")
 def _stink(scene, actor, e: Event, t: float) -> str:  # noqa: ANN001
     return stink_cloud(e.x, e.y, t - e.t, float(e.param("size", 1.0)), e.dur)
@@ -186,5 +266,11 @@ def _censor(scene, actor, e: Event, t: float) -> str:  # noqa: ANN001
     return censor_bar(e.x, e.y, float(e.param("w", 1.6)), float(e.param("h", 0.42)))
 
 
-__all__ = ["Fart", "Gag", "PeeDance", "Strain", "stink_cloud", "stench_lines", "sweat_drops", "censor_bar",
-           "STINK_GREEN"]
+@register_fx("brawl", "front")
+def _brawl(scene, actor, e: Event, t: float) -> str:  # noqa: ANN001
+    cols = tuple(str(e.param("colors", "#c8312e,#2f5fb3,#6bab3d")).split(","))
+    return brawl_cloud(e.x, e.y, t - e.t, float(e.param("size", 1.0)), e.dur, cols)
+
+
+__all__ = ["Fart", "Gag", "PeeDance", "Strain", "Bellyache", "stink_cloud", "stench_lines", "sweat_drops",
+           "censor_bar", "toilet_roll", "toilet_roll_prop", "brawl_cloud", "STINK_GREEN"]

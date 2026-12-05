@@ -3,7 +3,8 @@
 Doom puts his mask on, Spider-Man swings in on a web, hugs him (Doom freezes),
 then a "?" pops up. Loki, on the left, shapeshifts into Cap (horns and all) and back,
 then farts; Doom gags on the smell. Then the toilet queue: Loki does the pee dance
-(censored), Doom strains at nothing, Thor calls his hammer back from off-screen.
+(censored), Doom strains at nothing, Thor calls his hammer back from off-screen,
+then his stomach growls; a cartoon brawl cloud rolls.
 Render from scripts/:
     python3 dung_canh.py scenes/trinh_dien_tuong_tac.py --out tuong-tac.mp4
 """
@@ -12,7 +13,7 @@ from chibi import style as S
 from chibi.backgrounds import plaza
 from chibi.cast import CAST
 from chibi.chieu import HammerRecall
-from chibi.hai import Fart, Gag, PeeDance, Strain
+from chibi.hai import Bellyache, Fart, Gag, PeeDance, Strain
 from chibi.cast.marvel import CAPTAIN, DOCTOR_DOOM, LOKI, loki_disguise
 from chibi.motion import Appear, Dash, Effect, Expr, MaskOn, Nod, SetAlt, Turn
 from chibi.scene import Actor, CamKey, Scene
@@ -37,7 +38,8 @@ def build() -> Scene:
              Fart(6.6, word="PFFRT!"), PeeDance(8.5, dur=1.6),
              Effect(8.9, name="censor", x=0.3, y=-0.55, life=1.0, params=(("w", 1.3),)))
     thor = Actor("thor", CAST["thor"], x=4.2, facing=-1, visible=False)
-    thor.do(Appear(8.4), HammerRecall(9.6, from_x=-1.5, from_y=-0.9))
-    return Scene(duration=11.0, background=plaza, actors=[doom, spidey, loki, thor],
+    thor.do(Appear(8.4), HammerRecall(9.6, from_x=-1.5, from_y=-0.9), Bellyache(10.8, dur=1.2, sweat=True))
+    spidey.do(Effect(11.2, name="brawl", x=1.8, y=-1.0, life=1.5))
+    return Scene(duration=12.8, background=plaza, actors=[doom, spidey, loki, thor],
                  cam_keys=[cam(0.0, 2.0, 1.0), cam(1.8, 2.0, 1.0), cam(2.3, 2.2, 0.9)],
                  width=W, height=H, d_px=D_PX, ground_at=GROUND)

@@ -123,10 +123,52 @@ def _centroid(clip: np.ndarray) -> float:
 
 
 @pytest.mark.unit
-@pytest.mark.parametrize("name", ["pee", "portal"])
+@pytest.mark.parametrize("name", ["pee", "portal", "gurgle"])
 def test_long_sounds_stay_soft_not_a_harsh_hiss(name: str) -> None:
     # so-loi #27: a bright white-noise hiss (centroid ~5 kHz) at voice level is painful
     clip = SOUNDS[name]()
     rms_db = 20 * np.log10(np.sqrt((clip ** 2).mean()))
     assert _centroid(clip) < 1800, name
     assert rms_db < -14, name
+
+
+# ── Bellyache, toilet roll, brawl cloud, Snap word ──────────────────────────
+
+
+@pytest.mark.unit
+def test_bellyache_holds_the_belly_and_growls() -> None:
+    from chibi.hai import Bellyache
+    hulk = Actor("hulk", HULK, x=1.0, facing=1).do(Bellyache(0.5, dur=1.0, sweat=True))
+    st = hulk.state_at(1.0)
+    assert st.pose.show_back_hand and st.pose.hand_front[1] < 0.05
+    events = hulk.events()
+    assert any(e.kind == "sfx" and e.name == "gurgle" for e in events)
+    assert any(e.kind == "fx" and e.name == "sweat" for e in events)
+    assert not hulk.state_at(2.0).pose.show_back_hand
+
+
+@pytest.mark.unit
+def test_brawl_cloud_jitters_then_is_gone() -> None:
+    from chibi.hai import brawl_cloud
+    a, b = brawl_cloud(1.0, -1.0, 0.5, life=2.0), brawl_cloud(1.0, -1.0, 0.6, life=2.0)
+    assert a and b and a != b                  # a new tangle every couple of frames
+    assert brawl_cloud(1.0, -1.0, 2.1, life=2.0) == ""
+
+
+@pytest.mark.unit
+def test_hulk_can_hold_a_toilet_roll() -> None:
+    from dataclasses import replace
+
+    from chibi.hai import TP_WHITE, toilet_roll_prop
+    hulk = Actor("hulk", replace(HULK, key="hulk_tp", prop=toilet_roll_prop), x=1.5, facing=1)
+    scene = Scene(duration=1.0, background=plaza, actors=[hulk])
+    assert TP_WHITE in scene.frame_svg(0.2)
+
+
+@pytest.mark.unit
+def test_snap_word_can_be_english() -> None:
+    from chibi.cast.marvel import THANOS
+    from chibi.chieu import Snap
+    th = Actor("th", THANOS, x=1.0, facing=1).do(Snap(0.2, word="SNAP!"))
+    words = [e.param("word") for e in th.events() if e.name == "word"]
+    assert words == ["SNAP!"]

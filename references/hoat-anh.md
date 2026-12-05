@@ -31,7 +31,7 @@ từ chỗ động tác trước kết thúc. Chỉ `PoofIn` được đặt v�
 Phim ngắn có thoại còn có thêm `Talk`, `Unmask`, `MaskOn`, `SetAlt`, `SetPose`, `DropIn`,
 `LiftOff`, `Reach`, `Scribble`, `Effect` và các động tác hai người trong `chibi/tuong_tac.py`
 (`Hug`, `Brace`, `SwingIn`, `Puzzle`, `Shapeshift`), hài tục trong `chibi/hai.py`
-(`Fart`, `Gag`, `PeeDance`, `Strain`, thanh `censor`): xem `phim-ngan.md`.
+(`Fart`, `Gag`, `PeeDance`, `Strain`, `Bellyache`, thanh `censor`, mây đánh nhau `brawl`, cuộn giấy): xem `phim-ngan.md`.
 
 ## Bố cục cảnh
 
@@ -69,7 +69,7 @@ nền → bóng, vệt tốc độ, bóng mờ → áo choàng, tay sau → thâ
 ## Âm thanh (`chibi/audio.py`)
 
 Tổng hợp bằng numpy: `whoosh punch smash thud land jump poof thunder startle pop`,
-thêm cho chiêu riêng: `laser charge zap clang thwip snap magic portal rumble crumble whip heat step scribble`, hài tục `fart fart_big bleep ding pee drip`,
+thêm cho chiêu riêng: `laser charge zap clang thwip snap magic portal rumble crumble whip heat step scribble`, hài tục `fart fart_big bleep ding pee drip gurgle`,
 cùng `music_bed` (vòng nhạc nền đơn giản, tự hạ dưới thoại). Phim có cốt truyện thì dùng
 nhạc theo cảnh `chibi/nhac.py` (`Cue`/`Sting`, xem `phim-ngan.md`).
 Động tác tự đặt tiếng đúng khung va chạm. Muốn tiếng thật: để `<tên>.wav` vào một thư mục
@@ -91,7 +91,7 @@ Mỗi chiêu có thuộc tính **`.hit`** = giây trúng đích: cho đối th�
 | Captain America | `ShieldThrow(t, to_x)` | khiên xoay bay đi rồi bật về, KENG! |
 | Spider-Man | `WebShot(t, to_x)` | sợi tơ vươn tới, lưới dính lên đích, thwip |
 | Black Widow | `WidowBite(t, to_x)` | tia điện vàng zig-zag, ZZZT! |
-| Thanos | `Snap(t)` + mục tiêu `Dissolve(t)` | TÁCH!, chớp trắng; mục tiêu tan thành vảy bay đi |
+| Thanos | `Snap(t, word="TÁCH!")` + mục tiêu `Dissolve(t)` | chữ tượng thanh (phim tiếng Anh: `word="SNAP!"`), chớp trắng; mục tiêu tan thành vảy bay đi |
 | Doctor Strange | `MagicShield(t)`, `PortalStep(t, to_x)` | khiên mandala cam xoay; cổng tia lửa, bước qua hiện ra chỗ khác |
 | Superman | `HeatVision(t, to_x)`, `FlyingPunch(t, dx)` | hai tia đỏ từ mắt, XÈO!; bay lên lao ngang đấm, BỐP! |
 | Batman | `BatarangThrow(t, to_x)`, `PoofOut`/`PoofIn` | phi tiêu dơi xoay bay rồi quay về, CHÁT!; bom khói biến mất |

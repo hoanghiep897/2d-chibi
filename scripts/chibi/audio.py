@@ -239,6 +239,25 @@ def fart_big() -> np.ndarray:
     return (body * 0.9 + tail) * np.minimum(1, t / 0.01) * np.minimum(1, (sec - t) / 0.4)
 
 
+def gurgle() -> np.ndarray:
+    """Stomach growl (1.3 s): a low groan that wobbles and rises, with bubbly pops.
+    Dark and soft like the other long sounds (so-loi #27)."""
+    sec = 1.3
+    t = _t(sec)
+    f = 75 + 22 * np.sin(2 * np.pi * 2.3 * t) + 45 * t / sec
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    groan = np.sin(ph) + 0.45 * np.sin(2 * ph) + 0.2 * np.sin(3 * ph)
+    bubbly = 0.45 + 0.55 * np.abs(np.sin(2 * np.pi * 5.5 * t + 2 * np.sin(2 * np.pi * 1.1 * t)))
+    body = groan * bubbly * 0.32
+    rng = np.random.default_rng(11)
+    for t0 in np.sort(rng.uniform(0.15, sec - 0.2, 6)):
+        d = _t(0.07)
+        blip = np.sin(2 * np.pi * np.cumsum(rng.uniform(160, 320) + 500 * d) / SR) * np.exp(-d * 45) * 0.18
+        i0 = int(t0 * SR)
+        body[i0:i0 + len(blip)] += blip[: len(body) - i0]
+    return body * np.minimum(1, t / 0.1) * np.minimum(1, (sec - t) / 0.3)
+
+
 def bleep() -> np.ndarray:
     """TV censor tone (1 kHz). To cover a word inside a voice clip use bleep_span()."""
     sec = 0.45
@@ -304,7 +323,7 @@ def bleep_span(clip: np.ndarray, t0: float, t1: float, sr: int = SR, level: floa
 SOUNDS = {f.__name__: f for f in (whoosh, punch, smash, thud, land, jump, poof, thunder, startle, pop,
                                    laser, charge, zap, clang, thwip, snap, magic, portal, rumble, crumble,
                                    whip, heat, step, scribble,
-                                   fart, fart_big, bleep, ding, pee, drip)}
+                                   fart, fart_big, bleep, ding, pee, drip, gurgle)}
 
 
 @lru_cache(maxsize=64)

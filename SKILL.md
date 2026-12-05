@@ -79,7 +79,7 @@ Cần: Python 3.10+, `pip install cairosvg pillow numpy`, `brew install cairo`, 
 | `scripts/chibi/cast/` | dàn nhân vật theo nhóm (`marvel.py`, `dc.py`, `doi_thuong.py` người thường; `common.py` tóc/râu/áo dùng chung) |
 | `scripts/chibi/motion.py` | thư viện động tác |
 | `scripts/chibi/tuong_tac.py` | động tác hai người và lối vào: ôm, đứng cứng, đu dây vào cảnh, dấu "?", biến hình (`Shapeshift`) |
-| `scripts/chibi/hai.py` | hài tục: `Fart` (xì hơi, mây xanh), `Gag` (ngửi thấy mùi), `PeeDance` (mót tè), `Strain` (gồng nhấc), thanh `censor` |
+| `scripts/chibi/hai.py` | hài tục: `Fart` (xì hơi, mây xanh), `Gag` (ngửi thấy mùi), `PeeDance` (mót tè), `Strain` (gồng nhấc), `Bellyache` (đau bụng), thanh `censor`, mây đánh nhau `brawl`, cuộn giấy vệ sinh |
 | `scripts/chibi/chieu.py`, `chieu_dc.py` | chiêu riêng từng nhân vật (ném búa, bắn tơ, mắt nhiệt, dây thừng...), có `.hit` |
 | `scripts/chibi/fx_chieu.py` | hiệu ứng của chiêu: mandala, cổng, tia, điện, tơ, sóng đất, tan biến |
 | `scripts/chibi/fx_registry.py` | `register_fx`: thêm hiệu ứng mới không phải sửa `scene.py` |

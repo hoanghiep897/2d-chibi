@@ -346,6 +346,7 @@ def _clones(scene, actor, e: Event, t: float) -> str:  # noqa: ANN001
 @dataclass(frozen=True)
 class Snap(Action):
     dur: float = 1.1
+    word: str = "TÁCH!"          # the sound word; "SNAP!" in English films
 
     @property
     def hit(self) -> float:
@@ -360,7 +361,7 @@ class Snap(Action):
         hx, hy = hand_world(st, -0.05, -0.75)
         return [Event(self.start, "sfx", "charge"), Event(self.hit, "sfx", "snap"),
                 Event(self.hit, "flash", "snap", dur=0.15, params=(("amp", 0.7),)),
-                Event(self.hit, "fx", "word", hx, hy - 0.5, dur=0.5, params=(("word", "TÁCH!"),))]
+                Event(self.hit, "fx", "word", hx, hy - 0.5, dur=0.5, params=(("word", self.word),))]
 
 
 @dataclass(frozen=True)
