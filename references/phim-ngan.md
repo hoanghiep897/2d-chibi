@@ -152,6 +152,11 @@ return tighten_auto(draft, lead=0.4, min_len=0.8)
 | `Hug(t, dur)` | ôm người đứng trước mặt (tới sát trước bằng `Walk`/`Dash`), nhắm mắt, siết nhẹ |
 | `Brace(t, dur, front_hand=False)` | đứng cứng đờ, hai tay giang ra. Khi bị ôm từ phía trước phải tắt `front_hand`, nếu không bàn tay sẽ vẽ đè lên mặt người ôm |
 | `Puzzle(t)` | dấu "?" xanh hiện trên đầu, đi theo nhân vật |
+| `Shapeshift(t, into=<Look>)` | biến hình trong ánh xanh lấp lánh: người co lại, đổi bộ đồ ở giữa động tác rồi bật ra. Muốn trở lại thì `into=` bộ đồ gốc. Đổi cả cỡ người theo `into.scale` |
+
+Loki giả làm người khác: `loki_disguise(CAPTAIN)` (trong `cast/marvel.py`) giữ nguyên bộ đồ
+nhưng thêm cặp sừng vàng và bỏ đạo cụ; `loki_disguise(HULK, scale=0.85)` là Hulk bé xíu.
+Phim mẫu: `chibi-skill-demo/free-coffee/canh.py`.
 
 `Effect` luôn truyền tham số bằng tên (`name=`, `x=`): tham số vị trí thứ hai là `dur`.
 Xem tất cả các động tác tương tác: `python3 dung_canh.py scenes/trinh_dien_tuong_tac.py --out x.mp4`.

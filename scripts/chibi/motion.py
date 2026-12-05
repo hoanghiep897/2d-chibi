@@ -17,7 +17,7 @@ import random
 from dataclasses import dataclass, field, replace
 
 from . import style as S
-from .character import Pose
+from .character import Look, Pose
 
 TWOS = 2 / S.FPS  # Animate "on twos": a drawing is held for 2 frames
 
@@ -53,6 +53,7 @@ class State:
     scale: float = 1.0       # the look's scale, set by the Actor
     alpha: float = 1.0       # fade (dissolve, portals); 0 = fully gone
     pose: Pose = field(default_factory=Pose)
+    look: Look | None = None  # worn instead of the actor's own look (Shapeshift)
 
     def with_(self, **kw: object) -> "State":
         return replace(self, **kw)

@@ -62,11 +62,16 @@ def _loki_body(uid: str, p: Pose) -> str:
 def _loki_helmet(uid: str, p: Pose) -> str:
     band = path("M -0.48 -0.16 Q 0.06 -0.42 0.52 -0.12 L 0.50 -0.01 Q 0.06 -0.29 -0.46 -0.04 Z",
                 fill=GOLD)
+    return loki_horns(uid, p) + band
+
+
+def loki_horns(uid: str, p: Pose) -> str:
+    """Just the two gold horns, no band: they stick out of every disguise (the giveaway)."""
     horn_back = path("M -0.30 -0.30 C -0.52 -0.60 -0.64 -0.96 -0.42 -1.16 "
                      "C -0.50 -0.90 -0.38 -0.62 -0.14 -0.37 Z", fill=GOLD)
     horn_front = path("M 0.10 -0.37 C -0.02 -0.72 -0.06 -1.02 0.20 -1.22 "
                       "C 0.14 -0.96 0.22 -0.64 0.34 -0.30 Z", fill=GOLD)
-    return horn_back + horn_front + band
+    return horn_back + horn_front
 
 
 def _scepter(uid: str, p: Pose) -> str:
@@ -89,6 +94,15 @@ LOKI = Look(
     prop=_scepter,
     tags=("phan-dien", "tinh-quai"),
 )
+
+
+
+def loki_disguise(look: Look, scale: float | None = None) -> Look:
+    """Loki wearing someone else's look (for Shapeshift): no prop (he cannot lift
+    Mjolnir), and his horns always poke out. scale < look.scale makes a tiny copy."""
+    return replace(look, key=f"loki_as_{look.key}", name=f"Loki ({look.name})", headwear=loki_horns,
+                   prop=None, scale=look.scale if scale is None else scale)
+
 
 # ── Hulk ────────────────────────────────────────────────────────────────────
 

@@ -185,10 +185,10 @@ class Scene:
         sy = st.sy
         if not actor.busy_at(t) and st.y == 0:  # idle breathing, held on halves
             sy *= 1.0 - 0.015 * (int(t / IDLE_STEP) % 2)
-        k = actor.look.scale
+        k = st.scale
         tr = (f"translate({n(st.x)} {n(st.y)}) rotate({n(st.rot)} 0 {n(-1.1 * k)}) "
               f"scale({n(st.facing * k * st.sx)} {n(k * sy)})")
-        layers = draw(actor.look, st.pose, uid)
+        layers = draw(st.look or actor.look, st.pose, uid)
         opacity *= st.alpha
         op = f'opacity="{n(opacity)}"' if opacity < 1 else ""
         return (group(layers.back, tr, op), group(layers.main, tr, op), group(layers.front, tr, op))
@@ -200,7 +200,7 @@ class Scene:
             return layer, drawer(self, actor, e, t)
         lt = t - e.t
         st = actor.state_at(t)
-        k = actor.look.scale
+        k = st.scale
         if e.name == "smoke":
             return "fx_under", fx.smoke_cloud(e.x, e.y, lt, float(e.param("size", 1.3)) * k, e.dur)
         if e.name == "dust":
@@ -238,7 +238,7 @@ class Scene:
             st = actor.state_at(t)
             if not st.visible or st.alpha <= 0:
                 continue
-            w = 0.9 * actor.look.scale / (1 + abs(st.y) * 0.6)
+            w = 0.9 * st.scale / (1 + abs(st.y) * 0.6)
             world["shadows"].append(ellipse(st.x, 0.02, w / 2, 0.07, "#000000", stroke=None,
                                             extra='opacity="0.12"'))
             back, main, front = self._actor_svg(actor, st, actor.name, t)

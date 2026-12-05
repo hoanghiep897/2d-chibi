@@ -3,10 +3,11 @@
     spidey.do(SwingIn(9.0, dx=-3.0), Dash(10.0, dx=-0.9), Hug(10.4, dur=4.0))
     doom.do(Brace(10.4, dur=4.0, front_hand=False))   # stands stiff while being hugged
     spidey.do(Puzzle(20.0))                 # "?" over the head
+    loki.do(Shapeshift(3.0, into=loki_disguise(CAPTAIN)))   # green shimmer, now he is "Cap"
 
 Same contract as motion.py: frozen dataclasses, (start, dur, ...) positional, everything
 else by keyword. Imported by scene.py, so the "question" and "swing_web" effects are
-always registered.
+always registered (and "shimmer").
 """
 
 from __future__ import annotations
@@ -17,11 +18,14 @@ from dataclasses import dataclass
 from . import fx_chieu as F
 from . import style as S
 from .fx_registry import register_fx
+from .character import Look
 from .motion import Action, Event, State, ease_in_out, hand_world, held_u, on_twos
-from .svg import circle, group, n, path
+from .svg import circle, ellipse, group, n, path
 
 QUESTION_BLUE = "#3f7fd6"
 SQUEEZE = 0.25        # seconds per squeeze of a hug
+SHIFT_GREEN = "#4fd36b"
+SHIFT_GOLD = "#f2c230"
 
 
 @dataclass(frozen=True)
@@ -141,4 +145,63 @@ def _question(scene, actor, e: Event, t: float) -> str:  # noqa: ANN001
     return question(st.x + 0.45 * st.facing * k, st.y - 2.25 * k, t - e.t, e.dur)
 
 
-__all__ = ["Hug", "Brace", "SwingIn", "Puzzle", "question"]
+@dataclass(frozen=True)
+class Shapeshift(Action):
+    """Turn into another Look in a green shimmer (Loki). The body squeezes thin, the new look
+    takes over half way, then it springs back. To change back, shift into the actor's own look."""
+    into: Look | None = None
+    dur: float = 0.5
+
+    def __post_init__(self) -> None:
+        if self.into is None:
+            raise ValueError("Shapeshift cần into=<Look> (muốn trở lại thì truyền look gốc)")
+
+    def during(self, st: State, lt: float) -> State:
+        u = held_u(lt, self.dur)
+        q = 1 - abs(2 * u - 1)                    # 0 → 1 at the swap → 0
+        out = st if u < 0.5 else st.with_(look=self.into, scale=self.into.scale)
+        return out.with_(sx=1 - 0.45 * q, sy=1 + 0.12 * q)
+
+    def commit(self, st: State) -> State:
+        return st.with_(look=self.into, scale=self.into.scale)
+
+    def events(self, st: State) -> list[Event]:
+        return [Event(self.start, "fx", "shimmer", dur=self.dur + 0.35, follow=True),
+                Event(self.start, "sfx", "magic")]
+
+
+def _sparkle(x: float, y: float, s: float, fill: str) -> str:
+    d = (f"M {n(x)} {n(y - s)} L {n(x + s * .25)} {n(y - s * .25)} L {n(x + s)} {n(y)} "
+         f"L {n(x + s * .25)} {n(y + s * .25)} L {n(x)} {n(y + s)} L {n(x - s * .25)} {n(y + s * .25)} "
+         f"L {n(x - s)} {n(y)} L {n(x - s * .25)} {n(y - s * .25)} Z")
+    return path(d, fill=fill, sw=0.025)
+
+
+def shimmer(x: float, cy: float, k: float, lt: float, life: float) -> str:
+    """Green swirl round the body with sparkles flying out; fades over `life`."""
+    if lt < 0 or lt > life:
+        return ""
+    lt = on_twos(lt)
+    u = lt / life
+    fade = 1 - max(0.0, (u - 0.6) / 0.4)
+    rings = "".join(
+        group(ellipse(0, 0, (0.75 + 0.15 * i) * k, (1.25 + 0.1 * i) * k, "none", stroke=SHIFT_GREEN, sw=0.07,
+                      extra=f'stroke-dasharray="{n(0.5 * k)} {n(0.35 * k)}"'),
+              f"translate({n(x)} {n(cy)}) rotate({n(lt * 900 * (1 if i else -1))})")
+        for i in range(2))
+    sparks = ""
+    for i in range(7):
+        a = i * 2 * math.pi / 7 + lt * 4
+        r = (0.5 + 1.1 * u) * k
+        sparks += _sparkle(x + r * math.cos(a) * 0.8, cy + r * math.sin(a) * 1.2,
+                           0.13 * k * (1 - 0.5 * u), SHIFT_GOLD if i % 2 else SHIFT_GREEN)
+    return f'<g opacity="{n(0.9 * fade)}">{rings}{sparks}</g>'
+
+
+@register_fx("shimmer", "impact")
+def _shimmer(scene, actor, e: Event, t: float) -> str:  # noqa: ANN001
+    st = actor.state_at(t)
+    return shimmer(st.x, st.y - 1.1 * st.scale, st.scale, t - e.t, e.dur)
+
+
+__all__ = ["Hug", "Brace", "SwingIn", "Puzzle", "Shapeshift", "question", "shimmer"]

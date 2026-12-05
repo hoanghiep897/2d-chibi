@@ -30,7 +30,7 @@ từ chỗ động tác trước kết thúc. Chỉ `PoofIn` được đặt v�
 
 Phim ngắn có thoại còn có thêm `Talk`, `Unmask`, `MaskOn`, `SetAlt`, `SetPose`, `DropIn`,
 `LiftOff`, `Reach`, `Scribble`, `Effect` và các động tác hai người trong `chibi/tuong_tac.py`
-(`Hug`, `Brace`, `SwingIn`, `Puzzle`): xem `phim-ngan.md`.
+(`Hug`, `Brace`, `SwingIn`, `Puzzle`, `Shapeshift`): xem `phim-ngan.md`.
 
 ## Bố cục cảnh
 
