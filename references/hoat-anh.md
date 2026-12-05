@@ -31,7 +31,7 @@ từ chỗ động tác trước kết thúc. Chỉ `PoofIn` được đặt v�
 Phim ngắn có thoại còn có thêm `Talk`, `Unmask`, `MaskOn`, `SetAlt`, `SetPose`, `DropIn`,
 `LiftOff`, `Reach`, `Scribble`, `Effect` và các động tác hai người trong `chibi/tuong_tac.py`
 (`Hug`, `Brace`, `SwingIn`, `Puzzle`, `Shapeshift`), hài tục trong `chibi/hai.py`
-(`Fart`, `Gag`): xem `phim-ngan.md`.
+(`Fart`, `Gag`, `PeeDance`, `Strain`, thanh `censor`): xem `phim-ngan.md`.
 
 ## Bố cục cảnh
 
@@ -69,7 +69,7 @@ nền → bóng, vệt tốc độ, bóng mờ → áo choàng, tay sau → thâ
 ## Âm thanh (`chibi/audio.py`)
 
 Tổng hợp bằng numpy: `whoosh punch smash thud land jump poof thunder startle pop`,
-thêm cho chiêu riêng: `laser charge zap clang thwip snap magic portal rumble crumble whip heat step scribble`, hài tục `fart fart_big bleep ding`,
+thêm cho chiêu riêng: `laser charge zap clang thwip snap magic portal rumble crumble whip heat step scribble`, hài tục `fart fart_big bleep ding pee drip`,
 cùng `music_bed` (vòng nhạc nền đơn giản, tự hạ dưới thoại). Phim có cốt truyện thì dùng
 nhạc theo cảnh `chibi/nhac.py` (`Cue`/`Sting`, xem `phim-ngan.md`).
 Động tác tự đặt tiếng đúng khung va chạm. Muốn tiếng thật: để `<tên>.wav` vào một thư mục
@@ -84,7 +84,7 @@ Mỗi chiêu có thuộc tính **`.hit`** = giây trúng đích: cho đối th�
 
 | Nhân vật | Chiêu | Hiệu ứng / tiếng |
 |---|---|---|
-| Thor | `Summon` (gọi sét), `Swing`, `HammerThrow(t, to_x)` | búa xoay bay đi rồi quay về tay, RẦM! |
+| Thor | `Summon` (gọi sét), `Swing`, `HammerThrow(t, to_x)`, `HammerRecall(t, from_x, from_y, flight)` | ném: búa xoay bay đi rồi quay về tay, RẦM! Gọi búa: búa bay từ chỗ khác về tay (tay trống tới lúc `caught`). Muốn Thor tay không trước đó thì dùng Look `prop=None, alt=THOR` rồi `SetAlt(recall.caught)` |
 | Loki | `CloneTrick(t)`, `PoofOut`/`PoofIn` | 2 phân thân mờ ánh xanh lùa ra hai bên |
 | Hulk | `GroundSmash(t)` | bật lên đập đất: vòng sóng, nứt đất, đá văng, RẦM!! |
 | Iron Man | `RepulsorBlast(t, to_x)` | tụ sáng ở tay rồi bắn tia xanh, laser |

@@ -139,3 +139,9 @@ Các lỗi đánh dấu [video] là bài học từ video gốc; [demo] là lỗ
   `from __future__ import annotations`).
 - **Sửa:** `load_scene` ghi `sys.modules[spec.name] = mod` trước khi chạy file. Động tác riêng
   của một tập (như `OnCeiling`, `Sound` trong `going-down/canh.py`) cứ viết thẳng vào file cảnh.
+
+### 26. Tiêu đề 7 chữ cái to tràn ra hai mép khung ("WORTHY?") [phim]
+- **Nguyên nhân:** `title_card` ước mỗi chữ rộng 0.68 cỡ chữ; chữ hoa rộng như W, M thực tế
+  khoảng 0.75.
+- **Sửa:** ước 0.78. Tiêu đề 5 chữ trở xuống vẫn giữ cỡ tối đa (h × 0.11). Tiêu đề dài hơn
+  10 chữ thì tách dòng bằng `\n`.

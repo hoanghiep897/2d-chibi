@@ -155,6 +155,11 @@ return tighten_auto(draft, lead=0.4, min_len=0.8)
 | `Shapeshift(t, into=<Look>)` | biến hình trong ánh xanh lấp lánh: người co lại, đổi bộ đồ ở giữa động tác rồi bật ra. Muốn trở lại thì `into=` bộ đồ gốc. Đổi cả cỡ người theo `into.scale` |
 | `Fart(t, big=False, word="PFFRT!")` (`chibi/hai.py`) | ngả người, xì hơi: mây xanh bốc ra phía sau, tiếng `fart`; `big=True` là phát "sấm": tiếng `fart_big`, rung khung, chớp. Chữ hiện ra phía trước mặt |
 | `Gag(t, dur)` | ngửi thấy mùi: người lắc lư, vệt mùi xanh ngoằn ngoèo quanh đầu |
+| `PeeDance(t, dur)` | mót tè: khép gối, nhún từ chân này sang chân kia, hai tay ôm phía trước |
+| `Strain(t, dur, at=(dx, dy))` | gồng nhấc thứ không nhấc nổi: tay với xuống chỗ `at` (lệch so với chỗ tay mặc định), ngả người, run, mồ hôi bay. Tính `at` cho tay chạm đúng vật: `x_tay = x + (0.58 + dx) * scale * facing`, `y_tay = (-0.66 + dy) * scale` |
+
+Thanh che kiểu TV (cảnh "nhạy cảm" ngoài khung): `Effect(t, name="censor", x=..., y=-0.6, life=..., params=(("w", 2.4), ("h", 0.5)))`.
+Tiếng `pee` (xè xè 2.6 s, nối 2 lần cho dài) và `drip` (tí tách).
 
 Xì hơi mà không lộ thủ phạm: `Effect(t, name="stink", x=..., y=-0.5, life=3.0, sound="fart")`.
 Chửi thề bị bíp: thu đủ chữ, rồi `audio.bleep_span(clip, t0, t1)` đè tiếng bíp 1 kHz lên đúng

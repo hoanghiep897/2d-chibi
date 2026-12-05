@@ -72,3 +72,45 @@ def test_bleep_span_covers_only_the_word() -> None:
     assert np.all(clip == 0.2), "the input clip is not changed"
     with pytest.raises(ValueError):
         bleep_span(clip, 0.6, 0.4)
+
+
+# ── Toilet queue: PeeDance, Strain, censor bar, pee/drip sounds ─────────────
+
+
+@pytest.mark.unit
+def test_pee_dance_bounces_with_hands_low_then_stands_still() -> None:
+    from chibi.hai import PeeDance
+    hulk = Actor("hulk", HULK, x=1.0).do(PeeDance(0.0, dur=1.0))
+    xs = {round(hulk.state_at(t).x, 3) for t in (0.0, 0.2, 0.4, 0.6)}
+    assert len(xs) > 1, "shifts from foot to foot"
+    assert hulk.state_at(0.3).pose.hand_front[1] > 0, "hands clutched low, in front"
+    st = hulk.state_at(1.5)
+    assert st.x == pytest.approx(1.0) and st.rot == pytest.approx(0.0)
+
+
+@pytest.mark.unit
+def test_strain_reaches_down_sweats_and_lets_go() -> None:
+    from chibi.hai import Strain
+    cap = Actor("cap", CAPTAIN, x=2.0, facing=-1).do(Strain(0.5, dur=1.2))
+    scene = Scene(duration=2.5, background=plaza, actors=[cap])
+    assert any(e.name == "sweat" for _, e in scene.events)
+    assert cap.state_at(1.0).pose.hand_front[1] > 0, "hand down at the thing being lifted"
+    assert "#7cc6f2" in scene.frame_svg(1.0), "sweat drops fly off the head"
+    assert cap.state_at(2.0).pose.hand_front == (0.0, 0.0)
+
+
+@pytest.mark.unit
+def test_censor_bar_draws_over_the_bodies() -> None:
+    from chibi.motion import Effect
+    cap = Actor("cap", CAPTAIN, x=2.0).do(Effect(0.2, name="censor", x=2.0, y=-0.5, life=1.0,
+                                                 params=(("w", 1.4),)))
+    scene = Scene(duration=1.5, background=plaza, actors=[cap])
+    assert "CENSORED" in scene.frame_svg(0.5)
+    assert "CENSORED" not in scene.frame_svg(1.4)
+
+
+@pytest.mark.unit
+def test_pee_and_drip_sounds_are_registered() -> None:
+    for name in ("pee", "drip"):
+        clip = SOUNDS[name]()
+        assert len(clip) > SR * 0.5 and np.abs(clip).max() > 0.05, name

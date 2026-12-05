@@ -119,6 +119,45 @@ class ShieldThrow(_Throw):
     fx_name: str = "shield_fly"
 
 
+@dataclass(frozen=True)
+class HammerRecall(Action):
+    """Thor holds out his hand and Mjölnir flies to it from (from_x, from_y): off a table,
+    out of a room, through a door. The hand is empty until it lands (`caught`).
+    `arc` lifts the middle of the flight (raise it to clear heads in between)."""
+    from_x: float = 0.0
+    from_y: float = -0.9
+    flight: float = 0.5
+    dur: float = 1.0
+    arc: float = 0.4
+
+    @property
+    def caught(self) -> float:
+        return self.start + self.flight
+
+    def during(self, st: State, lt: float) -> State:
+        return st.posed(hand_front=(0.1, -0.45), show_prop=lt >= self.flight)
+
+    def events(self, st: State) -> list[Event]:
+        par = (("fx", self.from_x), ("fy", self.from_y), ("flight", self.flight), ("arc", self.arc))
+        return [Event(self.start, "fx", "hammer_recall", dur=self.flight, params=par, follow=True),
+                Event(self.start, "sfx", "whoosh"), Event(self.caught, "sfx", "clang"),
+                Event(self.caught, "shake", "catch", params=(("amp", 0.05),), dur=0.15)]
+
+
+@register_fx("hammer_recall", "front")
+def _hammer_recall(scene, actor, e: Event, t: float) -> str:  # noqa: ANN001
+    u = (t - e.t) / _p(e, "flight", 0.5)
+    if not 0 <= u < 1:
+        return ""
+    hx, hy = hand_world(actor.state_at(t), 0.0, -0.35)
+    k = ease_in_out(u)
+    x = _p(e, "fx") + (hx - _p(e, "fx")) * k
+    y = _p(e, "fy") + (hy - _p(e, "fy")) * k - _p(e, "arc", 0.4) * math.sin(math.pi * k)
+    s = actor.look.scale
+    return group(group(mjolnir_svg(), "translate(0 0.2)"),
+                 f"translate({n(x)} {n(y)}) scale({n(s)}) rotate({n((t - e.t) * 900)})")
+
+
 # ── Iron Man: repulsor blast ────────────────────────────────────────────────
 
 
@@ -421,7 +460,7 @@ def _portal(scene, actor, e: Event, t: float) -> str:  # noqa: ANN001
 # ── Who knows which moves ───────────────────────────────────────────────────
 
 CHIEU_THEO_NHAN_VAT: dict[str, tuple[str, ...]] = {
-    "thor": ("Summon", "Swing", "HammerThrow"),
+    "thor": ("Summon", "Swing", "HammerThrow", "HammerRecall"),
     "loki": ("CloneTrick", "PoofOut/PoofIn"),
     "hulk": ("GroundSmash", "JumpFlip", "Punch"),
     "iron_man": ("RepulsorBlast",),
@@ -434,7 +473,7 @@ CHIEU_THEO_NHAN_VAT: dict[str, tuple[str, ...]] = {
     "doctor_doom": ("Unmask", "Effect(name='arcs') tia điện", "Effect(name='portal') cổng xanh"),
 }
 
-__all__ = ["HammerThrow", "ShieldThrow", "RepulsorBlast", "WebShot", "WidowBite", "GroundSmash",
+__all__ = ["HammerThrow", "HammerRecall", "ShieldThrow", "RepulsorBlast", "WebShot", "WidowBite", "GroundSmash",
            "CloneTrick", "Snap", "Dissolve", "MagicShield", "PortalStep", "CHIEU_THEO_NHAN_VAT"]
 
 

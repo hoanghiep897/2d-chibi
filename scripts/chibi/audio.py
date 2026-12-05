@@ -252,6 +252,27 @@ def ding() -> np.ndarray:
     return out * 0.3
 
 
+def pee() -> np.ndarray:
+    """A long steady hiss into water: band-passed noise with a slow wobble (2.6 s)."""
+    sec = 2.6
+    t = _t(sec)
+    hiss = _noise(sec) - _lowpass(_noise(sec), 40)                  # drop the rumble
+    body = _lowpass(hiss, 6) * (0.8 + 0.2 * np.sin(2 * np.pi * 3 * t))
+    return body * 1.6 * np.minimum(1, t / 0.15) * np.minimum(1, (sec - t) / 0.4)
+
+
+def drip() -> np.ndarray:
+    """Water drops plinking one after another: short rising blips (1.2 s)."""
+    sec = 1.2
+    out = np.zeros(int(SR * sec))
+    for i, (t0, f0) in enumerate(((0.0, 900), (0.3, 1100), (0.52, 1000), (0.85, 1250))):
+        d = _t(0.09)
+        blip = np.sin(2 * np.pi * np.cumsum(f0 + 2500 * d) / SR) * np.exp(-d * 40) * 0.45
+        i0 = int(t0 * SR)
+        out[i0:i0 + len(blip)] += blip[: len(out) - i0]
+    return out
+
+
 def bleep_span(clip: np.ndarray, t0: float, t1: float, sr: int = SR, level: float = 0.35) -> np.ndarray:
     """A copy of `clip` with t0..t1 (seconds) replaced by the censor tone: bleep a swear word.
     Find the word's times by ear or with a local word-timestamp transcriber."""
@@ -268,7 +289,7 @@ def bleep_span(clip: np.ndarray, t0: float, t1: float, sr: int = SR, level: floa
 SOUNDS = {f.__name__: f for f in (whoosh, punch, smash, thud, land, jump, poof, thunder, startle, pop,
                                    laser, charge, zap, clang, thwip, snap, magic, portal, rumble, crumble,
                                    whip, heat, step, scribble,
-                                   fart, fart_big, bleep, ding)}
+                                   fart, fart_big, bleep, ding, pee, drip)}
 
 
 @lru_cache(maxsize=64)

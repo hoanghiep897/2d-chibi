@@ -166,7 +166,8 @@ def title_card(w: float, h: float, words: str, sub: str, lt: float, life: float,
     out_u = max(0.0, (lt - (life - 0.2)) / 0.2)
     y = h * 0.2 + out_u * h * 0.2
     lines = words.split("\n")  # "\n" splits a long title (vertical 9:16 frames)
-    size = min(h * 0.11, 0.92 * w / (0.68 * max(len(x) for x in lines)))
+    # 0.78 em per letter: wide capitals (W, M) in a 7-letter title overflowed at 0.68
+    size = min(h * 0.11, 0.92 * w / (0.78 * max(len(x) for x in lines)))
     main = "".join(text(0, i * size * 1.0, line, size, color, stroke=S.INK, sw=size * 0.14)
                    for i, line in enumerate(lines))
     sub_y = (len(lines) - 1) * size + size * 0.65
