@@ -42,6 +42,12 @@ def busy_at(scene: Scene, t: float, step: float = STEP) -> bool:
     for v in scene.voices:
         if v.t - 0.1 <= t <= v.t + clip_duration(v.path) + 0.1:
             return True
+    for ti in scene.titles:
+        if ti.t <= t < ti.t + ti.dur:
+            return True
+    for d in scene.decor:
+        if d.busy and d.t0 <= t < d.t1:
+            return True
     for _, e in scene.events:
         if e.kind in ("fx", "shake", "flash") and e.t - step < t < e.t + e.dur:
             return True

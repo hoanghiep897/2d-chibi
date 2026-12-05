@@ -45,6 +45,7 @@ def load_scene(path: Path) -> Scene:
     if spec is None or spec.loader is None:
         raise SystemExit(f"Không đọc được cảnh: {path}")
     mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod   # dataclasses defined in the scene file look their module up here
     spec.loader.exec_module(mod)
     return mod.build()
 

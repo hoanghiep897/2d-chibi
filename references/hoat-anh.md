@@ -30,7 +30,8 @@ từ chỗ động tác trước kết thúc. Chỉ `PoofIn` được đặt v�
 
 Phim ngắn có thoại còn có thêm `Talk`, `Unmask`, `MaskOn`, `SetAlt`, `SetPose`, `DropIn`,
 `LiftOff`, `Reach`, `Scribble`, `Effect` và các động tác hai người trong `chibi/tuong_tac.py`
-(`Hug`, `Brace`, `SwingIn`, `Puzzle`, `Shapeshift`): xem `phim-ngan.md`.
+(`Hug`, `Brace`, `SwingIn`, `Puzzle`, `Shapeshift`), hài tục trong `chibi/hai.py`
+(`Fart`, `Gag`): xem `phim-ngan.md`.
 
 ## Bố cục cảnh
 
@@ -68,7 +69,7 @@ nền → bóng, vệt tốc độ, bóng mờ → áo choàng, tay sau → thâ
 ## Âm thanh (`chibi/audio.py`)
 
 Tổng hợp bằng numpy: `whoosh punch smash thud land jump poof thunder startle pop`,
-thêm cho chiêu riêng: `laser charge zap clang thwip snap magic portal rumble crumble whip heat step scribble`,
+thêm cho chiêu riêng: `laser charge zap clang thwip snap magic portal rumble crumble whip heat step scribble`, hài tục `fart fart_big bleep ding`,
 cùng `music_bed` (vòng nhạc nền đơn giản, tự hạ dưới thoại). Phim có cốt truyện thì dùng
 nhạc theo cảnh `chibi/nhac.py` (`Cue`/`Sting`, xem `phim-ngan.md`).
 Động tác tự đặt tiếng đúng khung va chạm. Muốn tiếng thật: để `<tên>.wav` vào một thư mục

@@ -21,7 +21,7 @@ from chibi.cast import CAST  # noqa: E402
 from chibi.kiem_tra import check_scene  # noqa: E402
 from chibi.motion import Expr, Walk  # noqa: E402
 from chibi.nhip import TimeMap, busy_at, find_idle, plan_cuts, tighten, tighten_auto  # noqa: E402
-from chibi.scene import Actor, CamKey, Decor, Scene, Voice  # noqa: E402
+from chibi.scene import Actor, CamKey, Decor, Scene, Title, Voice  # noqa: E402
 
 
 def _clip(tmp_path: Path, sec: float = 1.0) -> str:
@@ -112,3 +112,14 @@ def test_auto_tighten_shortens_and_still_passes_checks() -> None:
     assert 3.5 < out.duration < 5.0
     assert check_scene(out) == []
     assert find_idle(out, min_len=1.5) == []
+
+
+@pytest.mark.unit
+def test_a_title_card_or_a_busy_insert_is_not_dead_air() -> None:
+    titled = _scene(titles=[Title(1.0, 3.0, "HELLO")])
+    assert not busy_at(_scene(), 2.0) and busy_at(titled, 2.0)
+    insert = _scene(decor=[Decor(1.0, 4.0, lambda sc, t: "", screen=True, busy=True)])
+    assert busy_at(insert, 2.5)
+    assert plan_cuts(insert) == [] and plan_cuts(titled) == []
+    still = _scene(decor=[Decor(0.0, 6.0, lambda sc, t: "")])      # plain set piece: still dead air
+    assert plan_cuts(still) != []

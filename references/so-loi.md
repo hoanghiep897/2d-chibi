@@ -132,3 +132,10 @@ Các lỗi đánh dấu [video] là bài học từ video gốc; [demo] là lỗ
 - **Nguyên nhân:** `check_proportion` vẽ vào khung ảnh cố định; `scale=1.9` bị cắt mất phần trên.
 - **Sửa:** đo ở `scale=1.0` (tỉ lệ không phụ thuộc kích cỡ). Cảnh cận dùng
   `replace(KID, key="kid_cu", scale=1.9)` thoải mái.
+
+### 25. File cảnh có `@dataclass` riêng: `AttributeError: 'NoneType' object has no attribute '__dict__'` [phim]
+- **Nguyên nhân:** `dung_canh.py` nạp file cảnh bằng `importlib` nhưng không ghi module vào
+  `sys.modules`; `dataclasses` tìm module theo tên để đọc chú thích kiểu (nhất là khi có
+  `from __future__ import annotations`).
+- **Sửa:** `load_scene` ghi `sys.modules[spec.name] = mod` trước khi chạy file. Động tác riêng
+  của một tập (như `OnCeiling`, `Sound` trong `going-down/canh.py`) cứ viết thẳng vào file cảnh.

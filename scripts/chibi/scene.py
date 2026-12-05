@@ -107,6 +107,7 @@ class Decor:
     draw: Callable[["Scene", float], str]
     layer: str = "background"
     screen: bool = False
+    busy: bool = False   # it animates on its own (insert shot): tighten_auto must not cut it
 
 
 @dataclass
@@ -282,3 +283,4 @@ def frame_times(scene: Scene) -> list[float]:
 # Effect(...) without importing chieu itself (so-loi.md #17).
 from . import chieu as _chieu  # noqa: E402,F401
 from . import tuong_tac as _tuong_tac  # noqa: E402,F401  (hug, swing-in web, "?" mark)
+from . import hai as _hai  # noqa: E402,F401  (farts, stink clouds)

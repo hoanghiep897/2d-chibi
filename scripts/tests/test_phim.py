@@ -140,3 +140,15 @@ def test_vertical_frame_has_caption_and_decor(tmp_path: Path) -> None:
     assert "&lt;Iron Man&gt;" in svg and 'id="sign"' in svg
     assert 'id="sign"' not in scene.frame_svg(2.5)
     assert S.FPS == scene.fps
+
+
+@pytest.mark.unit
+def test_trim_overlaps_ends_each_subtitle_when_the_next_starts() -> None:
+    from chibi.loi_thoai import trim_overlaps
+    from chibi.scene import Caption
+    caps = [Caption(1.0, 1.5, "b"), Caption(0.0, 1.35, "a"), Caption(3.0, 1.0, "c")]
+    out = trim_overlaps(caps)
+    assert [c.words for c in out] == ["a", "b", "c"]
+    assert out[0].dur == pytest.approx(1.0) and out[1].dur == pytest.approx(1.5) and out[2].dur == 1.0
+    assert caps[1].dur == 1.35, "input not changed"
+    assert trim_overlaps([]) == []

@@ -209,9 +209,66 @@ def scribble() -> np.ndarray:
     return _lowpass(_noise(sec), 3) * strokes * 0.35
 
 
+def fart() -> np.ndarray:
+    """Long, wet-ish raspberry that squeaks up at the end."""
+    sec = 1.1
+    t = _t(sec)
+    wobble = _lowpass(_RNG.uniform(-1, 1, len(t)), 800) * 40
+    f = 95 + 18 * np.sin(2 * np.pi * 3.5 * t) + wobble + 110 * np.clip((t - 0.75) / 0.35, 0, 1) ** 2
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    rasp = np.sign(np.sin(ph)) * np.abs(np.sin(ph)) ** 0.25
+    flutter = 0.65 + 0.35 * np.sin(2 * np.pi * 21 * t + 2 * np.sin(2 * np.pi * 2 * t))
+    body = _lowpass(rasp * flutter + _noise(sec) * 0.25, 10)
+    return body * np.minimum(1, t / 0.02) * np.minimum(1, (sec - t) / 0.08) * 0.75
+
+
+def fart_big() -> np.ndarray:
+    """Thunder-class: deep stuttering blasts over a low rumble."""
+    sec = 1.9
+    t = _t(sec)
+    f = 58 + 10 * np.sin(2 * np.pi * 1.7 * t) + _lowpass(_RNG.uniform(-1, 1, len(t)), 600) * 25
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    rasp = np.sign(np.sin(ph)) * np.abs(np.sin(ph)) ** 0.2
+    gate = np.clip(np.sin(2 * np.pi * 4.5 * t) * 3 + 1.5, 0.15, 1.0)        # brap-brap-brap
+    body = _lowpass(rasp * gate + _noise(sec) * 0.35, 14)
+    tail = _lowpass(_lowpass(_noise(sec), 150), 80) * 10
+    return (body * 0.9 + tail) * np.minimum(1, t / 0.01) * np.minimum(1, (sec - t) / 0.4)
+
+
+def bleep() -> np.ndarray:
+    """TV censor tone (1 kHz). To cover a word inside a voice clip use bleep_span()."""
+    sec = 0.45
+    t = _t(sec)
+    return np.sin(2 * np.pi * 1000 * t) * 0.4 * np.minimum(1, t / 0.005) * np.minimum(1, (sec - t) / 0.005)
+
+
+def ding() -> np.ndarray:
+    """Elevator chime: two bell tones, high then low."""
+    def bell(f: float, sec: float) -> np.ndarray:
+        t = _t(sec)
+        return sum(a * np.sin(2 * np.pi * f * m * t) for m, a in ((1, 1), (2.76, 0.3), (5.4, 0.12))) * \
+            np.exp(-t * 3.5) * np.minimum(1, t / 0.003)
+    out = np.concatenate([bell(1318.5, 0.32), bell(1046.5, 1.0)])
+    return out * 0.3
+
+
+def bleep_span(clip: np.ndarray, t0: float, t1: float, sr: int = SR, level: float = 0.35) -> np.ndarray:
+    """A copy of `clip` with t0..t1 (seconds) replaced by the censor tone: bleep a swear word.
+    Find the word's times by ear or with a local word-timestamp transcriber."""
+    if not 0 <= t0 < t1:
+        raise ValueError(f"bleep_span: cần 0 <= t0 < t1, nhận {t0}, {t1}")
+    i0, i1 = int(t0 * sr), min(len(clip), int(t1 * sr))
+    t = np.arange(i1 - i0) / sr
+    ramp = np.minimum(1, np.minimum(t, t[-1] - t) / 0.005) if len(t) else t
+    out = clip.astype(float).copy()
+    out[i0:i1] = np.sin(2 * np.pi * 1000 * t) * level * ramp
+    return out
+
+
 SOUNDS = {f.__name__: f for f in (whoosh, punch, smash, thud, land, jump, poof, thunder, startle, pop,
                                    laser, charge, zap, clang, thwip, snap, magic, portal, rumble, crumble,
-                                   whip, heat, step, scribble)}
+                                   whip, heat, step, scribble,
+                                   fart, fart_big, bleep, ding)}
 
 
 @lru_cache(maxsize=64)

@@ -10,6 +10,7 @@ soundtrack, and the subtitle for as long as the clip plays (plus a short tail).
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -35,3 +36,11 @@ def add_line(actor: Actor | None, t: float, clip: str | Path, words: str, voices
     voices.append(Voice(t, clip, gain))
     captions.append(Caption(t, dur + tail, words))
     return t + dur
+
+
+def trim_overlaps(captions: list[Caption]) -> list[Caption]:
+    """New list where each subtitle ends no later than the next one starts, so quick
+    back-and-forth lines never stack two subtitles on screen."""
+    ordered = sorted(captions, key=lambda c: c.t)
+    return [replace(c, dur=min(c.dur, nxt.t - c.t)) if nxt.t > c.t else c
+            for c, nxt in zip(ordered, ordered[1:])] + ordered[-1:]

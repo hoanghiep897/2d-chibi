@@ -153,6 +153,13 @@ return tighten_auto(draft, lead=0.4, min_len=0.8)
 | `Brace(t, dur, front_hand=False)` | đứng cứng đờ, hai tay giang ra. Khi bị ôm từ phía trước phải tắt `front_hand`, nếu không bàn tay sẽ vẽ đè lên mặt người ôm |
 | `Puzzle(t)` | dấu "?" xanh hiện trên đầu, đi theo nhân vật |
 | `Shapeshift(t, into=<Look>)` | biến hình trong ánh xanh lấp lánh: người co lại, đổi bộ đồ ở giữa động tác rồi bật ra. Muốn trở lại thì `into=` bộ đồ gốc. Đổi cả cỡ người theo `into.scale` |
+| `Fart(t, big=False, word="PFFRT!")` (`chibi/hai.py`) | ngả người, xì hơi: mây xanh bốc ra phía sau, tiếng `fart`; `big=True` là phát "sấm": tiếng `fart_big`, rung khung, chớp. Chữ hiện ra phía trước mặt |
+| `Gag(t, dur)` | ngửi thấy mùi: người lắc lư, vệt mùi xanh ngoằn ngoèo quanh đầu |
+
+Xì hơi mà không lộ thủ phạm: `Effect(t, name="stink", x=..., y=-0.5, life=3.0, sound="fart")`.
+Chửi thề bị bíp: thu đủ chữ, rồi `audio.bleep_span(clip, t0, t1)` đè tiếng bíp 1 kHz lên đúng
+chữ đó (tìm giờ bằng tai hoặc faster-whisper `word_timestamps=True` chạy trên máy); phụ đề ghi
+`f***`. Mẫu: `chibi-skill-demo/going-down/voice/tts/cat-cau.py`.
 
 Loki giả làm người khác: `loki_disguise(CAPTAIN)` (trong `cast/marvel.py`) giữ nguyên bộ đồ
 nhưng thêm cặp sừng vàng và bỏ đạo cụ; `loki_disguise(HULK, scale=0.85)` là Hulk bé xíu.
@@ -171,6 +178,17 @@ def cut(t, before, after):
     return [CamKey(t - 1 / 24, *before), CamKey(t, *after)]
 ```
 (phim mẫu: `chibi-skill-demo/not-your-mr-stark/canh.py`).
+
+### Cảnh chèn chỉ có Decor chuyển động: `busy=True`
+
+`tighten_auto` chỉ thấy thoại, hiệu ứng, nhân vật và camera. Một cảnh chèn toàn màn hình
+(toà nhà phụt khói, cận tờ báo...) chỉ có Decor chuyển động thì sẽ bị cắt mất. Đặt
+`Decor(..., screen=True, busy=True)`. Tiêu đề (`Title`) đang hiện cũng được tính là bận.
+
+### Thoại nối nhau nhanh: `trim_overlaps`
+
+Phụ đề kéo dài thêm 0,35 s sau câu. Câu sau bắt đầu sớm hơn thế thì hai phụ đề chồng lên nhau.
+`Scene(captions=trim_overlaps(caps))` (`chibi/loi_thoai.py`) cho phụ đề cũ tắt đúng lúc câu mới bắt đầu.
 
 ### Decor đọc vị trí nhân vật: `live_time`
 
