@@ -114,3 +114,19 @@ def test_pee_and_drip_sounds_are_registered() -> None:
     for name in ("pee", "drip"):
         clip = SOUNDS[name]()
         assert len(clip) > SR * 0.5 and np.abs(clip).max() > 0.05, name
+
+
+def _centroid(clip: np.ndarray) -> float:
+    sp = np.abs(np.fft.rfft(clip))
+    f = np.fft.rfftfreq(len(clip), 1 / SR)
+    return float((f * sp).sum() / sp.sum())
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("name", ["pee", "portal"])
+def test_long_sounds_stay_soft_not_a_harsh_hiss(name: str) -> None:
+    # so-loi #27: a bright white-noise hiss (centroid ~5 kHz) at voice level is painful
+    clip = SOUNDS[name]()
+    rms_db = 20 * np.log10(np.sqrt((clip ** 2).mean()))
+    assert _centroid(clip) < 1800, name
+    assert rms_db < -14, name

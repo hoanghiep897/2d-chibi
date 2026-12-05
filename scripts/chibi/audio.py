@@ -157,11 +157,15 @@ def magic() -> np.ndarray:
 
 
 def portal() -> np.ndarray:
+    """Sling-ring portal: a soft rising whoom with a quiet sparkle on top. No white-noise
+    fizz: a bright hiss at this length is painful (so-loi #27)."""
     sec = 0.8
     t = _t(sec)
-    whoom = np.sin(2 * np.pi * np.cumsum(np.linspace(80, 220, len(t))) / SR)
-    fizz = _lowpass(_noise(sec), 4) * 0.3
-    return (whoom * 0.6 + fizz) * np.sin(np.pi * t / sec)
+    whoom = np.sin(2 * np.pi * np.cumsum(np.linspace(90, 240, len(t))) / SR)
+    air = _lowpass(_lowpass(_noise(sec), 60), 30) * 4
+    sparkle = sum(np.sin(2 * np.pi * f * t + 0.8 * np.sin(2 * np.pi * 7 * t)) for f in (660, 880, 990)) / 3
+    sparkle *= np.clip((t - 0.15) / 0.2, 0, 1) * np.exp(-np.clip(t - 0.35, 0, None) * 5)
+    return (whoom * 0.32 + air * 0.12 + sparkle * 0.07) * np.sin(np.pi * t / sec)
 
 
 def rumble() -> np.ndarray:
@@ -253,12 +257,23 @@ def ding() -> np.ndarray:
 
 
 def pee() -> np.ndarray:
-    """A long steady hiss into water: band-passed noise with a slow wobble (2.6 s)."""
+    """A soft trickle into water (2.6 s): low band of noise with a gurgle and little bubble
+    blips. Kept dark and quiet: the old bright hiss at voice level hurt (so-loi #27)."""
     sec = 2.6
     t = _t(sec)
-    hiss = _noise(sec) - _lowpass(_noise(sec), 40)                  # drop the rumble
-    body = _lowpass(hiss, 6) * (0.8 + 0.2 * np.sin(2 * np.pi * 3 * t))
-    return body * 1.6 * np.minimum(1, t / 0.15) * np.minimum(1, (sec - t) / 0.4)
+    x = _noise(sec)
+    lo = _lowpass(_lowpass(x, 22), 22)                               # box filters leak highs: run twice
+    band = lo - _lowpass(_lowpass(lo, 90), 90)                      # roughly 300-1500 Hz
+    gurgle = 0.7 + 0.3 * np.sin(2 * np.pi * 5 * t + np.sin(2 * np.pi * 1.3 * t))
+    body = band * gurgle * 2.4
+    rng = np.random.default_rng(7)
+    for t0 in np.sort(rng.uniform(0.1, sec - 0.3, 14)):
+        d = _t(0.05)
+        f0 = rng.uniform(380, 720)
+        blip = np.sin(2 * np.pi * np.cumsum(f0 + 900 * d) / SR) * np.exp(-d * 70) * 0.08
+        i0 = int(t0 * SR)
+        body[i0:i0 + len(blip)] += blip[: len(body) - i0]
+    return body * np.minimum(1, t / 0.2) * np.minimum(1, (sec - t) / 0.5)
 
 
 def drip() -> np.ndarray:

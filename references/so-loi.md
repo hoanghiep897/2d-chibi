@@ -145,3 +145,14 @@ Các lỗi đánh dấu [video] là bài học từ video gốc; [demo] là lỗ
   khoảng 0.75.
 - **Sửa:** ước 0.78. Tiêu đề 5 chữ trở xuống vẫn giữ cỡ tối đa (h × 0.11). Tiêu đề dài hơn
   10 chữ thì tách dòng bằng `\n`.
+
+### 27. Tiếng kéo dài nghe chói, khó chịu (tiếng tè lúc mở cổng ở cuối "Worthy?") [phim]
+- **Triệu chứng:** người xem than đoạn cuối "khó nghe". Đo ra 8 s liền một tiếng xè xè có
+  tâm âm sắc ~5 kHz, to ngang giọng thoại (~-11 dB), đè lên hai câu thoại.
+- **Nguyên nhân:** `pee()` là nhiễu trắng lọc cao (lọc hộp một lần còn lọt nhiều âm cao), nhân
+  1.6; trong cảnh lại phát 3 lần nối nhau. `portal()` có lớp nhiễu `_lowpass(noise, 4)` gần như trắng.
+  Tiếng hiệu ứng không bị hạ khi có thoại.
+- **Sửa:** `pee()` thành tiếng róc rách trầm (lọc hộp chạy hai lần, dải ~300-1500 Hz, có bọt
+  nước), `portal()` thành tiếng vù trầm + chút lấp lánh. Test `test_long_sounds_stay_soft_not_a_harsh_hiss`:
+  tiếng dài phải có tâm âm sắc < 1800 Hz và RMS < -14 dB. Tiếng nào dài quá 1 s thì phát
+  một lần, tránh đặt trùng câu thoại.
