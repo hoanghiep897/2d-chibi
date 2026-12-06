@@ -156,3 +156,11 @@ Các lỗi đánh dấu [video] là bài học từ video gốc; [demo] là lỗ
   nước), `portal()` thành tiếng vù trầm + chút lấp lánh. Test `test_long_sounds_stay_soft_not_a_harsh_hiss`:
   tiếng dài phải có tâm âm sắc < 1800 Hz và RMS < -14 dB. Tiếng nào dài quá 1 s thì phát
   một lần, tránh đặt trùng câu thoại.
+
+### 28. `from chibi.chieu_dc import LassoBind` báo lỗi import vòng tròn [phim]
+- **Triệu chứng:** `ImportError: cannot import name 'CHIEU_DC' from partially initialized module`
+  khi file cảnh import thẳng từ `chibi.chieu_dc`. Trong pytest lại không lỗi (vì `chibi.chieu` đã
+  được nạp từ test trước).
+- **Nguyên nhân:** `chieu_dc` lấy đồ từ `chieu`, còn `chieu` nạp lại `chieu_dc` ở cuối file.
+- **Sửa:** luôn import chiêu DC qua `chibi.chieu` (`from chibi.chieu import LassoBind`), giống chiêu
+  Marvel.

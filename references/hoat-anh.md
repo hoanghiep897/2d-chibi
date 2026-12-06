@@ -95,7 +95,7 @@ Mỗi chiêu có thuộc tính **`.hit`** = giây trúng đích: cho đối th�
 | Doctor Strange | `MagicShield(t)`, `PortalStep(t, to_x)` | khiên mandala cam xoay; cổng tia lửa, bước qua hiện ra chỗ khác |
 | Superman | `HeatVision(t, to_x)`, `FlyingPunch(t, dx)` | hai tia đỏ từ mắt, XÈO!; bay lên lao ngang đấm, BỐP! |
 | Batman | `BatarangThrow(t, to_x)`, `PoofOut`/`PoofIn` | phi tiêu dơi xoay bay rồi quay về, CHÁT!; bom khói biến mất |
-| Wonder Woman | `LassoBind(t, to_x)`, `BraceletBlock(t)` | dây vàng bay tới trói 2 vòng phát sáng; giơ vòng tay đỡ đòn, CHOANG! |
+| Wonder Woman | `LassoBind(t, to_x, to_y, dur, word="VÚT!")`, `BraceletBlock(t)` | dây vàng bay tới trói 2 vòng phát sáng suốt `dur` (trói lâu để nhân vật khai: tăng `dur`; `to_y≈-0.72` quanh bụng, cao hơn sẽ che miệng; `word=""` bỏ chữ); giơ vòng tay đỡ đòn, CHOANG! |
 
 `CHIEU_THEO_NHAN_VAT` liệt kê bảng trên trong code. Chiêu Marvel ở `chieu.py`, chiêu DC ở
 `chieu_dc.py` (vẫn import được từ `chibi.chieu`). Cảnh mẫu dùng đủ mọi chiêu:

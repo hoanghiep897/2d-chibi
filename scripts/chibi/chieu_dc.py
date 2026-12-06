@@ -116,6 +116,7 @@ class LassoBind(Action):
     to_y: float = TARGET_Y
     dur: float = 1.8
     width: float = 0.55
+    word: str = "VÚT!"     # "" for no word (e.g. an English film: "WHIP!")
 
     @property
     def hit(self) -> float:
@@ -128,11 +129,14 @@ class LassoBind(Action):
         hx, hy = hand_world(st, 0.3, -0.35)
         edge = self.to_x - (1 if self.to_x > hx else -1) * self.width
         par = (("hx", hx), ("hy", hy), ("tx", edge), ("ty", self.to_y))
-        return [Event(self.start, "sfx", "whip"), Event(self.hit, "sfx", "magic"),
-                Event(self.start, "fx", "lasso_rope", dur=self.dur, params=par),
-                Event(self.hit, "fx", "lasso_loop", self.to_x, self.to_y, dur=self.dur - 0.25,
-                      params=(("w", self.width),)),
-                Event(self.hit, "fx", "word", self.to_x, self.to_y - 1.2, dur=0.6, params=(("word", "VÚT!"),))]
+        out = [Event(self.start, "sfx", "whip"), Event(self.hit, "sfx", "magic"),
+               Event(self.start, "fx", "lasso_rope", dur=self.dur, params=par),
+               Event(self.hit, "fx", "lasso_loop", self.to_x, self.to_y, dur=self.dur - 0.25,
+                     params=(("w", self.width),))]
+        if self.word:
+            out.append(Event(self.hit, "fx", "word", self.to_x, self.to_y - 1.2, dur=0.6,
+                             params=(("word", self.word),)))
+        return out
 
 
 @register_fx("lasso_rope", "front")

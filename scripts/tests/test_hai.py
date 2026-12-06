@@ -172,3 +172,13 @@ def test_snap_word_can_be_english() -> None:
     th = Actor("th", THANOS, x=1.0, facing=1).do(Snap(0.2, word="SNAP!"))
     words = [e.param("word") for e in th.events() if e.name == "word"]
     assert words == ["SNAP!"]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("word, expected", [("WHIP!", ["WHIP!"]), ("", [])])
+def test_lasso_word_can_be_english_or_none(word: str, expected: list[str]) -> None:
+    from chibi.cast.dc import WONDER_WOMAN
+    from chibi.chieu import LassoBind
+    ww = Actor("ww", WONDER_WOMAN, x=1.0, facing=1).do(LassoBind(0.2, to_x=3.0, word=word))
+    words = [e.param("word") for e in ww.events() if e.name == "word"]
+    assert words == expected
