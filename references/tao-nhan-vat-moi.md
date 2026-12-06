@@ -69,6 +69,9 @@ Chọn 1–2 dấu hiệu ai cũng nhận ra, đúng như cách dàn Marvel đan
 | Doctor Strange | tóc đen vuốt, tóc mai bạc, ria + chòm râu nhọn, áo choàng đỏ cổ dựng, áo xanh, Mắt Agamotto |
 | Doctor Doom | mặt nạ sắt (mắt khe, lưới miệng), mũ trùm + áo choàng xanh lá, áo giáp bạc; `alt` = bỏ mặt nạ, mặt giống Tony |
 | Iron Man (giáp) | mũ đỏ, tấm che mặt vàng, mắt khe sáng xanh |
+| Deadpool (`marvel2.py`) | mặt nạ đỏ có hai mảng đen quanh mắt, tròng trắng đổi hình theo biểu cảm, hai chuôi kiếm sau vai, sườn đen; `deadpool_cushion` cầm gối xì hơi (`alt` = gối xẹp) |
+| Groot (`marvel2.py`) | thân gỗ có vân, mặt có nếp vỏ cây, mấy cành non mọc lá trên đầu, `scale=1.15`; `groot_pot` cầm chậu Groot con |
+| Ant-Man (`marvel2.py`) | mũ đỏ, hai tròng kính tròn đỏ thẫm (mí đỏ cắt ngang theo biểu cảm), tấm che miệng bạc có khe, sọc bạc trên đỉnh mũ, hai râu kiến |
 | Cậu bé / Mẹ (`doi_thuong.py`) | trẻ con = `scale=0.8`, không đổi tỉ lệ đầu–thân |
 | Superman | lọn tóc xoăn trước trán, khiên chữ S vàng-đỏ, áo xanh, áo choàng + ủng đỏ |
 | Batman | mũ trùm tai nhọn, mắt trắng hình khe, cằm hở da, logo dơi trong ô vàng, thắt lưng vàng, áo choàng mép lượn sóng |

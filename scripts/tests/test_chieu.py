@@ -135,3 +135,20 @@ def test_showcases_draw_every_registered_effect() -> None:
             if e.kind == "fx" and e.name in FX_HANDLERS:
                 _, draw = FX_HANDLERS[e.name]
                 assert draw(scene, actor, e, e.t + e.dur * 0.4).strip(), e.name
+
+
+def test_size_shift_grows_from_tiny_and_keeps_new_size() -> None:
+    from chibi.chieu import SizeShift
+    from chibi.motion import State
+    grow = SizeShift(2.0, to=1.0, frm=0.1, dur=0.5)
+    st = State(x=0.0, scale=1.2)
+    assert grow.during(st, 0.0).scale == pytest.approx(0.12)
+    assert grow.commit(st).scale == pytest.approx(1.2)
+    assert grow.hit == pytest.approx(2.5)
+    assert {e.name for e in grow.events(st)} >= {"size_rings", "pop"}
+
+
+def test_size_shift_shrink_commits_smaller_scale() -> None:
+    from chibi.chieu import SizeShift
+    from chibi.motion import State
+    assert SizeShift(0.0, to=0.1).commit(State(x=0.0)).scale == pytest.approx(0.1)

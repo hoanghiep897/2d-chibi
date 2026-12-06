@@ -7,7 +7,7 @@ lands, Loki reacts on the hit frame (`move.hit`), the caster cuts out.
 from chibi.backgrounds import hills
 from chibi.cast import CAST
 from chibi.chieu import (CloneTrick, Dissolve, GroundSmash, HammerThrow, MagicShield, PortalStep,
-                         RepulsorBlast, ShieldThrow, Snap, WebShot, WidowBite)
+                         RepulsorBlast, ShieldThrow, SizeShift, Snap, WebShot, WidowBite)
 from chibi.motion import Appear, Dash, Expr, Knockback, Shake, Startle, Vanish
 from chibi.scene import Actor, CamKey, Scene, Title
 
@@ -63,15 +63,20 @@ def build() -> Scene:
     strange.do(MagicShield(s + 0.2, dur=1.0), m)
     loki.do(Startle(m.hit + 0.3), Expr(m.hit + 0.6, expr="ngac_nhien"))
 
-    s = 0.3 + 7 * SEG
+    ant, s = caster("ant_man", 7, "ANT-MAN", "Thu nhỏ rồi phóng to")
+    small, big = SizeShift(s + 0.5, to=0.15, dur=0.5), SizeShift(s + 1.6, to=1 / 0.15, dur=0.5)
+    ant.do(small, big)
+    loki.do(Expr(small.hit, expr="ngac_nhien"), Startle(big.hit), Expr(big.hit + 0.3, expr="so"))
+
+    s = 0.3 + 8 * SEG
     titles.append(Title(s, 1.3, "LOKI", "Phân thân ảo ảnh"))
     loki.do(Expr(s, expr="vui"), CloneTrick(s + 0.4))
 
-    thanos, s = caster("thanos", 8, "THANOS", "Búng tay")
+    thanos, s = caster("thanos", 9, "THANOS", "Búng tay")
     m = Snap(s + 0.4)
     thanos.do(m, Expr(m.hit + 1.0, expr="vui"))
     loki.do(Expr(s + 0.5, expr="so"), Dissolve(m.hit + 0.35))
 
-    end = 0.3 + 9 * SEG
+    end = 0.3 + 10 * SEG
     return Scene(duration=end + 0.6, background=hills, actors=[loki, *actors],
                  cam_keys=[CamKey(0.0)], titles=titles)
