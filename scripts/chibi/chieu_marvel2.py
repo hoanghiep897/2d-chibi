@@ -68,6 +68,7 @@ CHIEU_MARVEL2: dict[str, tuple[str, ...]] = {
     "ant_man": ("SizeShift",),
     "deadpool": ("PoofIn (máy dịch chuyển ở thắt lưng)", "Look deadpool_cushion: gối xì hơi"),
     "groot": ("Look groot_pot: chậu cây Groot con",),
+    "bruce_banner": ("SizeShift(to=1.25) rồi PoofOut + PoofIn Hulk: hoá Hulk", "Look hulk_gauntlet + Snap: Hulk búng găng"),
 }
 
 __all__ = ["SizeShift", "CHIEU_MARVEL2"]

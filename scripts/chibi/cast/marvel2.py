@@ -1,4 +1,4 @@
-"""Marvel cast, second file: Deadpool, Groot, Ant-Man.
+"""Marvel cast, second file: Deadpool, Groot, Ant-Man, Bruce Banner (+ Hulk with the nano gauntlet).
 
 Same rules as marvel.py: one or two cues everyone knows, no exaggerated flaws.
 """
@@ -13,6 +13,7 @@ from .. import style as S
 from ..character import Look, Pose
 from ..svg import circle, clip, ellipse, n, path
 from . import common as C
+from .marvel import HULK
 
 # Eye centres of the 3/4 face, head-local.
 EYE_L = S.FACE_SHIFT - S.EYE_DX
@@ -212,5 +213,72 @@ ANT_MAN = Look(
     tags=("thu-nho",),
 )
 
-CAST: dict[str, Look] = {look.key: look for look in (DEADPOOL, GROOT, ANT_MAN)}
-PROP_LOOKS: dict[str, Look] = {look.key: look for look in (DEADPOOL_CUSHION, GROOT_POT)}
+# ── Bruce Banner (Hulk's human side) and the nano gauntlet ─────────────────
+
+BRUCE_PURPLE = "#7b5aa6"
+BRUCE_HAIR = "#3b3432"
+FRAME = "#2a2830"
+
+
+def _bruce_hair(uid: str, p: Pose) -> str:
+    """Messy dark hair; grey shows as two strands, never a filled patch (so-loi #12)."""
+    curls = "".join(circle(x, y, 0.09, BRUCE_HAIR, stroke=None)
+                    for x, y in ((-0.40, -0.40), (-0.18, -0.56), (0.08, -0.60), (0.32, -0.50)))
+    grey = path("M -0.28 -0.50 Q -0.16 -0.56 -0.04 -0.54 M 0.14 -0.55 Q 0.26 -0.52 0.34 -0.44",
+                stroke="#b9b4ae", sw=0.03)
+    return C.hair_cap(BRUCE_HAIR, "side") + curls + grey
+
+
+def _bruce_glasses(uid: str, p: Pose) -> str:
+    """Thin rectangular frames round the eyes: outline only, so the eyes still emote."""
+    out = ""
+    for x in (EYE_L, EYE_R):
+        out += path(f"M {n(x - 0.1)} {n(S.EYE_Y - 0.08)} h 0.2 v 0.16 h -0.2 Z", fill="none", stroke=FRAME,
+                    sw=0.028)
+    out += path(f"M {n(EYE_L + 0.1)} {n(S.EYE_Y - 0.03)} Q {n((EYE_L + EYE_R) / 2)} {n(S.EYE_Y - 0.07)} "
+                f"{n(EYE_R - 0.1)} {n(S.EYE_Y - 0.03)}", stroke=FRAME, sw=0.025)
+    out += path(f"M {n(EYE_L - 0.1)} {n(S.EYE_Y - 0.04)} L -0.45 {n(S.EYE_Y - 0.08)}", stroke=FRAME, sw=0.025)
+    return out
+
+
+def _bruce_body(uid: str, p: Pose) -> str:
+    collar = (path("M -0.20 -1.28 L 0.06 -1.10 L -0.06 -1.02 Z", fill=S.darker(BRUCE_PURPLE, 0.15), sw=S.DETAIL_LINE)
+              + path("M 0.32 -1.28 L 0.06 -1.10 L 0.18 -1.02 Z", fill=S.darker(BRUCE_PURPLE, 0.15), sw=S.DETAIL_LINE))
+    buttons = "".join(circle(0.06, y, 0.02, S.WHITE, stroke=None) for y in (-0.92, -0.76, -0.60))
+    placket = path("M 0.06 -1.10 L 0.06 -0.46", stroke=S.darker(BRUCE_PURPLE, 0.35), sw=S.DETAIL_LINE)
+    return placket + buttons + collar + C.belt(-0.44, "#4a3a2c", 0.06)
+
+
+BRUCE_BANNER = Look(
+    key="bruce_banner", name="Bruce Banner", body_fill=BRUCE_PURPLE, hem="#3b3f4a",
+    body_details=_bruce_body, hair_front=_bruce_hair, face_extra=_bruce_glasses,
+    tags=("nha-khoa-hoc",),
+)
+
+STONES = ("#4f8cff", "#ff4f4f", "#b05cff", "#3fd06a", "#ffcf3f")
+
+
+def nano_gauntlet(p: Pose, k: float = 1.0) -> str:
+    """Stark's nano gauntlet over the hand disc: red knuckle band, five stones on it, the soul
+    stone on the back. Pose.glow lights it and makes it crackle (the snap burns)."""
+    band = path(f"M {n(-0.13 * k)} {n(-0.04 * k)} Q 0 {n(-0.13 * k)} {n(0.13 * k)} {n(-0.04 * k)}",
+                stroke="#b8232c", sw=0.05 * k)
+    stones = "".join(circle((-0.09 + i * 0.045) * k, (-0.055 - (2 - abs(i - 2)) * 0.012) * k, 0.022 * k, g,
+                            sw=0.009) for i, g in enumerate(STONES))
+    soul = circle(0, 0.04 * k, 0.034 * k, "#ff9a3f", sw=0.01)
+    out = band + stones + soul
+    if p.glow:
+        g = p.glow
+        rays = "".join(path(f"M {n(math.cos(a) * 0.16 * k)} {n(math.sin(a) * 0.16 * k)} "
+                            f"l {n(math.cos(a + 0.5) * 0.08 * g * k)} {n(math.sin(a + 0.5) * 0.08 * g * k)} "
+                            f"l {n(math.cos(a - 0.4) * 0.08 * g * k)} {n(math.sin(a - 0.4) * 0.08 * g * k)}",
+                            stroke=STONES[i % 5], sw=0.02) for i, a in enumerate(j * math.tau / 7 + 0.3 for j in range(7)))
+        out = C.glow(0, 0, 0.36 * g * k, "#ffe3a3") + out + rays
+    return out
+
+
+HULK_GAUNTLET = replace(HULK, key="hulk_gauntlet", name="Hulk (đeo găng vô cực)", hand_fill="#c9ccd3",
+                        prop=lambda u, p: nano_gauntlet(p))
+
+CAST: dict[str, Look] = {look.key: look for look in (DEADPOOL, GROOT, ANT_MAN, BRUCE_BANNER)}
+PROP_LOOKS: dict[str, Look] = {look.key: look for look in (DEADPOOL_CUSHION, GROOT_POT, HULK_GAUNTLET)}

@@ -97,9 +97,10 @@ Mỗi chiêu có thuộc tính **`.hit`** = giây trúng đích: cho đối th�
 | Batman | `BatarangThrow(t, to_x)`, `PoofOut`/`PoofIn` | phi tiêu dơi xoay bay rồi quay về, CHÁT!; bom khói biến mất |
 | Ant-Man | `SizeShift(t, to, frm=None, dur=0.5)` | thu nhỏ / phóng to, hệ số nhân với cỡ **hiện tại** (`to=0.15` thu nhỏ, `to=1/0.15` phóng lại, `frm=0.12, to=1.0` bật ra từ hộp quà); vòng đỏ nét đứt toả ra hoặc co vào, vút + bụp |
 | Deadpool | `PoofIn` (máy dịch chuyển ở thắt lưng), Look `deadpool_cushion` | gối xì hơi: ẩn bằng `SetPose(show_prop=False)` tới lúc giơ ra |
+| Bruce Banner | `SizeShift(t, to=1.25)` rồi `PoofOut` Bruce + `PoofIn` Hulk cùng lúc | hoá Hulk; ngược lại thì `PoofOut` Hulk + `PoofIn` Bruce. Hulk đeo găng (`hulk_gauntlet`) ghép `Snap(word="SNAP!")` + `Hold(pose=(("hand_front", (-0.05, -0.75)), ("glow", 0.35)))` để giơ găng chờ búng |
 | Wonder Woman | `LassoBind(t, to_x, to_y, dur, word="VÚT!")`, `BraceletBlock(t)` | dây vàng bay tới trói 2 vòng phát sáng suốt `dur` (trói lâu để nhân vật khai: tăng `dur`; `to_y≈-0.72` quanh bụng, cao hơn sẽ che miệng; `word=""` bỏ chữ); giơ vòng tay đỡ đòn, CHOANG! |
 
-`CHIEU_THEO_NHAN_VAT` liệt kê bảng trên trong code. Chiêu Marvel ở `chieu.py` (Ant-Man/Deadpool/Groot ở `chieu_marvel2.py`), chiêu DC ở
+`CHIEU_THEO_NHAN_VAT` liệt kê bảng trên trong code. Chiêu Marvel ở `chieu.py` (Ant-Man/Deadpool/Groot/Bruce ở `chieu_marvel2.py`), chiêu DC ở
 `chieu_dc.py` (vẫn import được từ `chibi.chieu`). Cảnh mẫu dùng đủ mọi chiêu:
 `scenes/trinh_dien_chieu.py` (Marvel) và `scenes/trinh_dien_dc.py` (DC, đánh Thanos).
 

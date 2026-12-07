@@ -72,6 +72,8 @@ Chọn 1–2 dấu hiệu ai cũng nhận ra, đúng như cách dàn Marvel đan
 | Deadpool (`marvel2.py`) | mặt nạ đỏ có hai mảng đen quanh mắt, tròng trắng đổi hình theo biểu cảm, hai chuôi kiếm sau vai, sườn đen; `deadpool_cushion` cầm gối xì hơi (`alt` = gối xẹp) |
 | Groot (`marvel2.py`) | thân gỗ có vân, mặt có nếp vỏ cây, mấy cành non mọc lá trên đầu, `scale=1.15`; `groot_pot` cầm chậu Groot con |
 | Ant-Man (`marvel2.py`) | mũ đỏ, hai tròng kính tròn đỏ thẫm (mí đỏ cắt ngang theo biểu cảm), tấm che miệng bạc có khe, sọc bạc trên đỉnh mũ, hai râu kiến |
+| Bruce Banner (`marvel2.py`) | tóc đen rối có hai sợi bạc (vẽ nét, không tô mảng), kính gọng chữ nhật chỉ có viền nên mắt vẫn biểu cảm, áo sơ mi tím |
+| Hulk đeo găng (`HULK_GAUNTLET`, `marvel2.py`) | bàn tay bạc, dải đỏ ngang đốt tay gắn 5 viên đá + viên cam ở mu tay (`nano_gauntlet(p, k)`); `Pose.glow` làm găng sáng và toé tia, ghép với `Snap` |
 | Cậu bé / Mẹ (`doi_thuong.py`) | trẻ con = `scale=0.8`, không đổi tỉ lệ đầu–thân |
 | Superman | lọn tóc xoăn trước trán, khiên chữ S vàng-đỏ, áo xanh, áo choàng + ủng đỏ |
 | Batman | mũ trùm tai nhọn, mắt trắng hình khe, cằm hở da, logo dơi trong ô vàng, thắt lưng vàng, áo choàng mép lượn sóng |
