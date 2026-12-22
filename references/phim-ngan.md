@@ -218,9 +218,11 @@ Render 60 giây dọc mất vài phút; dùng `--scale 0.5` để xem nháp.
 
 ## Phim gần như không lời
 
-Mẫu: `chibi-skill-demo/nice-rings` (Shang-Chi đấu Gambit). Chỉ có tiếng đánh, tiếng vòng và tiếng kêu "hah / huh / ooh".
+Mẫu: `chibi-skill-demo/nice-rings` (Shang-Chi đấu Gambit). Chỉ có tiếng đánh, tiếng vòng và vài tiếng phản ứng ngắn "huh? / ooh / whoa".
 
 - Không chạy `tighten_auto`: khoảng lặng chính là chỗ gây cười, nó sẽ cắt mất. Đặt giờ bằng tay, mỗi nhịp là một hàm trả về giờ kết thúc.
 - Mỗi tiếng kêu vẫn dùng `add_line`, nhưng đừng đưa danh sách phụ đề vào `Scene`.
 - Động tác dùng cho kiểu này: `Run(t, dx, dur, rattle="jingle")` chạy nghiêng người, `Place(t, x, facing)` nhảy chỗ giữa hai cảnh không có khói, `Wear(t, look=)` thay đồ giữ luôn (mặt lem khói, thêm một vòng trên gậy).
 - Khung dọc zoom 1 chỉ rộng 4.5D. Hai người đứng cách nhau 4D cần zoom khoảng 0.78.
+- Đừng dùng giọng AI cho tiếng hét ra đòn ("hyah", "hah", "hey") và tiếng cười: nghe giả. Để miệng cử động câm bằng
+  `Talk(t, clip=..., wide=True)` mà không thêm `Voice`, tiếng va chạm lo phần còn lại.
