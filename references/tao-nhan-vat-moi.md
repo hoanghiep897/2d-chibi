@@ -74,6 +74,7 @@ Chọn 1–2 dấu hiệu ai cũng nhận ra, đúng như cách dàn Marvel đan
 | Ant-Man (`marvel2.py`) | mũ đỏ, hai tròng kính tròn đỏ thẫm (mí đỏ cắt ngang theo biểu cảm), tấm che miệng bạc có khe, sọc bạc trên đỉnh mũ, hai râu kiến |
 | Bruce Banner (`marvel2.py`) | tóc đen rối có hai sợi bạc (vẽ nét, không tô mảng), kính gọng chữ nhật chỉ có viền nên mắt vẫn biểu cảm, áo sơ mi tím |
 | Shang-Chi (`marvel3.py`) | tóc đen hất ngược, áo đỏ có vảy rồng, vạt chéo và cổ đen, năm vòng vàng xếp sau bàn tay (tay nào cũng tính là đủ mười). `SHANG_CHI_BARE` = mất vòng |
+| Mặt nạ, tráo đầu (`mat_na.py`) | `wearing("goat")` đeo mặt nạ (doom, iron, spider, goat, clown); `swap_head(THOR, LOKI)` thân Thor đầu Loki; `mask_prop`, `rubber_head` = món cầm trên tay sau khi lột |
 | Gambit (`marvel3.py`) | mũ trùm đen hở mặt (vẽ `fill-rule="evenodd"`), tóc nâu chĩa lên, mắt ánh đỏ, giáp ngực hồng, áo khoác nâu dài, gậy hai đầu hồng. `gambit_with_rings(n)` = n vòng xỏ trên gậy, `Pose.alt` = mắt ngôi sao |
 | Hulk đeo găng (`HULK_GAUNTLET`, `marvel2.py`) | bàn tay bạc, dải đỏ ngang đốt tay gắn 5 viên đá + viên cam ở mu tay (`nano_gauntlet(p, k)`); `Pose.glow` làm găng sáng và toé tia, ghép với `Snap` |
 | Cậu bé / Mẹ (`doi_thuong.py`) | trẻ con = `scale=0.8`, không đổi tỉ lệ đầu–thân |

@@ -342,6 +342,45 @@ def jingle() -> np.ndarray:
     return out
 
 
+def cork(step: int) -> np.ndarray:
+    """A mask popping off, like a cork; each `step` (0-7) is higher. Registered as cork0 .. cork7."""
+    t = _t(0.16)
+    f0 = 190 * 2 ** (step / 7)
+    body = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 1.6 * np.clip(t / 0.05, 0, 1))) / SR) * np.exp(-t * 34)
+    click = _lowpass(_noise(0.16), 6) * np.exp(-t * 160) * 0.5
+    return (body + click * 0.6) * 1.3
+
+
+def stretch() -> np.ndarray:
+    """Rubber pulled tight for 2.2 s: a creak that climbs and shivers."""
+    t = _t(2.2)
+    u = t / t[-1]
+    f = 110 + 330 * u ** 1.6 + 14 * np.sin(2 * np.pi * (5 + 9 * u) * t)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    grain = 0.55 + 0.45 * np.sign(np.sin(2 * np.pi * np.cumsum(16 + 26 * u) / SR))
+    grain = np.convolve(grain, np.ones(200) / 200, mode="same")
+    return (np.sin(ph) + 0.35 * np.sin(2 * ph)) * grain * (0.16 + 0.24 * u) * np.minimum(1, (t[-1] - t) / 0.03)
+
+
+def boing() -> np.ndarray:
+    """Rubber band let go: a low twang wobbling down."""
+    t = _t(0.7)
+    f = 150 + 90 * np.exp(-t * 5) * np.cos(2 * np.pi * 13 * t)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    return (np.sin(ph) + 0.4 * np.sin(3 * ph)) * np.exp(-t * 5.5) * 0.7
+
+
+def crickets() -> np.ndarray:
+    """Awkward silence (1.7 s): three quiet double chirps."""
+    out = np.zeros(int(1.7 * SR))
+    for at in (0.05, 0.17, 0.65, 0.77, 1.25, 1.37):
+        t = _t(0.09)
+        chirp = np.sin(2 * np.pi * 3100 * t) * (0.5 + 0.5 * np.sin(2 * np.pi * 55 * t)) * np.sin(np.pi * t / t[-1])
+        i = int(at * SR)
+        out[i:i + len(chirp)] += chirp * 0.28
+    return out
+
+
 def kaching() -> np.ndarray:
     """Cash register: a click, then two bright bells."""
     out = np.zeros(int(0.9 * SR))
@@ -356,8 +395,10 @@ def kaching() -> np.ndarray:
 SOUNDS = {f.__name__: f for f in (whoosh, punch, smash, thud, land, jump, poof, thunder, startle, pop,
                                    laser, charge, zap, clang, thwip, snap, magic, portal, rumble, crumble,
                                    whip, heat, step, scribble,
-                                   fart, fart_big, bleep, ding, pee, drip, gurgle, jingle, kaching)}
+                                   fart, fart_big, bleep, ding, pee, drip, gurgle, jingle, kaching,
+                                     stretch, boing, crickets)}
 SOUNDS.update({f"ting{i}": partial(ting, i) for i in range(len(TING_SCALE))})
+SOUNDS.update({f"cork{i}": partial(cork, i) for i in range(8)})
 
 
 @lru_cache(maxsize=64)

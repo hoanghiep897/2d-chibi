@@ -226,3 +226,6 @@ Mẫu: `chibi-skill-demo/nice-rings` (Shang-Chi đấu Gambit). Chỉ có tiến
 - Khung dọc zoom 1 chỉ rộng 4.5D. Hai người đứng cách nhau 4D cần zoom khoảng 0.78.
 - Đừng dùng giọng AI cho tiếng hét ra đòn ("hyah", "hah", "hey") và tiếng cười: nghe giả. Để miệng cử động câm bằng
   `Talk(t, clip=..., wide=True)` mà không thêm `Voice`, tiếng va chạm lo phần còn lại.
+- Đồ dùng chung nằm trong `chibi/khong_loi.py`: `Sound`, `Flash`, `Slide`, `Camera` (cắt cứng / lia), `word`, `twinkles`, `dizzy`,
+  `garden`, `stall_back` / `stall_front` (sạp hàng có biển). Mẫu dùng: `chibi-skill-demo/nice-mask`.
+- Đạo cụ để lại trên sàn (`Decor` tới hết phim) phải cắt `t1` ở lúc đổi bối cảnh, không thì nó lọt sang cảnh sau.

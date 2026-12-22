@@ -69,7 +69,7 @@ nền → bóng, vệt tốc độ, bóng mờ → áo choàng, tay sau → thâ
 ## Âm thanh (`chibi/audio.py`)
 
 Tổng hợp bằng numpy: `whoosh punch smash thud land jump poof thunder startle pop`,
-thêm cho chiêu riêng: `laser charge zap clang thwip snap magic portal rumble crumble whip heat step scribble`, hài tục `fart fart_big bleep ding pee drip gurgle`, `ting0`…`ting9` (vòng rơi vào gậy, mỗi số cao hơn một nốt) `jingle kaching`,
+thêm cho chiêu riêng: `laser charge zap clang thwip snap magic portal rumble crumble whip heat step scribble`, hài tục `fart fart_big bleep ding pee drip gurgle`, `ting0`…`ting9` (vòng rơi vào gậy, mỗi số cao hơn một nốt) `jingle kaching`, `cork0`…`cork7` (tiếng póc lột mặt nạ, cao dần) `stretch boing crickets`,
 cùng `music_bed` (vòng nhạc nền đơn giản, tự hạ dưới thoại). Phim có cốt truyện thì dùng
 nhạc theo cảnh `chibi/nhac.py` (`Cue`/`Sting`, xem `phim-ngan.md`).
 Động tác tự đặt tiếng đúng khung va chạm. Muốn tiếng thật: để `<tên>.wav` vào một thư mục
