@@ -69,7 +69,7 @@ nền → bóng, vệt tốc độ, bóng mờ → áo choàng, tay sau → thâ
 ## Âm thanh (`chibi/audio.py`)
 
 Tổng hợp bằng numpy: `whoosh punch smash thud land jump poof thunder startle pop`,
-thêm cho chiêu riêng: `laser charge zap clang thwip snap magic portal rumble crumble whip heat step scribble`, hài tục `fart fart_big bleep ding pee drip gurgle`,
+thêm cho chiêu riêng: `laser charge zap clang thwip snap magic portal rumble crumble whip heat step scribble`, hài tục `fart fart_big bleep ding pee drip gurgle`, `ting0`…`ting9` (vòng rơi vào gậy, mỗi số cao hơn một nốt) `jingle kaching`,
 cùng `music_bed` (vòng nhạc nền đơn giản, tự hạ dưới thoại). Phim có cốt truyện thì dùng
 nhạc theo cảnh `chibi/nhac.py` (`Cue`/`Sting`, xem `phim-ngan.md`).
 Động tác tự đặt tiếng đúng khung va chạm. Muốn tiếng thật: để `<tên>.wav` vào một thư mục
@@ -98,9 +98,13 @@ Mỗi chiêu có thuộc tính **`.hit`** = giây trúng đích: cho đối th�
 | Ant-Man | `SizeShift(t, to, frm=None, dur=0.5)` | thu nhỏ / phóng to, hệ số nhân với cỡ **hiện tại** (`to=0.15` thu nhỏ, `to=1/0.15` phóng lại, `frm=0.12, to=1.0` bật ra từ hộp quà); vòng đỏ nét đứt toả ra hoặc co vào, vút + bụp |
 | Deadpool | `PoofIn` (máy dịch chuyển ở thắt lưng), Look `deadpool_cushion` | gối xì hơi: ẩn bằng `SetPose(show_prop=False)` tới lúc giơ ra |
 | Bruce Banner | `SizeShift(t, to=1.25)` rồi `PoofOut` Bruce + `PoofIn` Hulk cùng lúc | hoá Hulk; ngược lại thì `PoofOut` Hulk + `PoofIn` Bruce. Hulk đeo găng (`hulk_gauntlet`) ghép `Snap(word="SNAP!")` + `Hold(pose=(("hand_front", (-0.05, -0.75)), ("glow", 0.35)))` để giơ găng chờ búng |
+| Shang-Chi | `Flurry(t, count=8, gap=1/8)` | đấm liên hoàn hai tay; `.hits` là mọi cú trúng để đối thủ giật theo |
+| Shang-Chi | `RingOrbit(t, dur)` rồi `RingBarrage(t, to_x, to_y, orbit_for=<dur của RingOrbit>)` | mười vòng rời tay quay quanh người, rồi lao đi từng chiếc. `quiet=True` = không va chạm (bị bắt hết, hoặc bay ra ngoài khung); sau đó `Wear(look=SHANG_CHI_BARE)` |
+| Gambit | `StaffSpin(t, turns, dur)` | xoay gậy thành đĩa hồng |
+| Gambit | `CardThrow(t, to_x, to_y, count=3, duds=0)` | ném bài nổ hồng; `duds` = số lá cuối không nổ (dính trán, bị bắt) |
 | Wonder Woman | `LassoBind(t, to_x, to_y, dur, word="VÚT!")`, `BraceletBlock(t)` | dây vàng bay tới trói 2 vòng phát sáng suốt `dur` (trói lâu để nhân vật khai: tăng `dur`; `to_y≈-0.72` quanh bụng, cao hơn sẽ che miệng; `word=""` bỏ chữ); giơ vòng tay đỡ đòn, CHOANG! |
 
-`CHIEU_THEO_NHAN_VAT` liệt kê bảng trên trong code. Chiêu Marvel ở `chieu.py` (Ant-Man/Deadpool/Groot/Bruce ở `chieu_marvel2.py`), chiêu DC ở
+`CHIEU_THEO_NHAN_VAT` liệt kê bảng trên trong code. Chiêu Marvel ở `chieu.py` (Ant-Man/Deadpool/Groot/Bruce ở `chieu_marvel2.py`, Shang-Chi/Gambit ở `chieu_marvel3.py`), chiêu DC ở
 `chieu_dc.py` (vẫn import được từ `chibi.chieu`). Cảnh mẫu dùng đủ mọi chiêu:
 `scenes/trinh_dien_chieu.py` (Marvel) và `scenes/trinh_dien_dc.py` (DC, đánh Thanos).
 

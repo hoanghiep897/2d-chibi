@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import subprocess
 import wave
-from functools import lru_cache
+from functools import lru_cache, partial
 from pathlib import Path
 
 import numpy as np
@@ -320,10 +320,44 @@ def bleep_span(clip: np.ndarray, t0: float, t1: float, sr: int = SR, level: floa
     return out
 
 
+TING_SCALE = (523.3, 587.3, 659.3, 784.0, 880.0, 1046.5, 1174.7, 1318.5, 1568.0, 2093.0)  # C major pentatonic
+
+
+def ting(step: int) -> np.ndarray:
+    """Small metal ring landing on a pole; each `step` (0-9) is a note higher, so a run of
+    them plays a rising scale. Registered as ting0 .. ting9."""
+    t = _t(0.7)
+    f = TING_SCALE[step]
+    tone = sum(np.sin(2 * np.pi * f * k * t) * a * np.exp(-t * d)
+               for k, a, d in ((1, 0.55, 6), (2.76, 0.22, 11), (5.4, 0.08, 20)))
+    return tone * _env(len(t), 0.001, 1.0)
+
+
+def jingle() -> np.ndarray:
+    """A bunch of rings rattling on a pole (0.35 s)."""
+    out = np.zeros(int(0.45 * SR))
+    for i, step in enumerate((4, 7, 5, 8, 6)):
+        clip, at = ting(step)[: int(0.2 * SR)] * 0.45, int(i * 0.055 * SR)
+        out[at:at + len(clip)] += clip * np.linspace(1, 0, len(clip))
+    return out
+
+
+def kaching() -> np.ndarray:
+    """Cash register: a click, then two bright bells."""
+    out = np.zeros(int(0.9 * SR))
+    click = _lowpass(_noise(0.05), 4) * _env(int(0.05 * SR), 0.001, 4)
+    out[: len(click)] += click
+    for at, step in ((0.08, 7), (0.17, 9)):
+        clip, i = ting(step), int(at * SR)
+        out[i:i + len(clip)] += clip * 0.8
+    return out
+
+
 SOUNDS = {f.__name__: f for f in (whoosh, punch, smash, thud, land, jump, poof, thunder, startle, pop,
                                    laser, charge, zap, clang, thwip, snap, magic, portal, rumble, crumble,
                                    whip, heat, step, scribble,
-                                   fart, fart_big, bleep, ding, pee, drip, gurgle)}
+                                   fart, fart_big, bleep, ding, pee, drip, gurgle, jingle, kaching)}
+SOUNDS.update({f"ting{i}": partial(ting, i) for i in range(len(TING_SCALE))})
 
 
 @lru_cache(maxsize=64)

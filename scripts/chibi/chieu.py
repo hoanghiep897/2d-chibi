@@ -491,3 +491,9 @@ from .chieu_marvel2 import CHIEU_MARVEL2  # noqa: E402
 
 CHIEU_THEO_NHAN_VAT.update(CHIEU_MARVEL2)
 __all__ += ["SizeShift"]
+
+from .chieu_marvel3 import *  # noqa: E402,F401,F403
+from .chieu_marvel3 import CHIEU_MARVEL3  # noqa: E402
+
+CHIEU_THEO_NHAN_VAT.update(CHIEU_MARVEL3)
+__all__ += ["Flurry", "RingOrbit", "RingBarrage", "StaffSpin", "CardThrow"]

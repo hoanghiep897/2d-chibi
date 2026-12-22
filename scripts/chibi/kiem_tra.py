@@ -111,7 +111,8 @@ def check_scene(scene: "Scene", jump_limit: float = 0.2, hop_limit: float = 0.3)
     """Position must not jump where one action hands over to the next: the
     'snapped back to the start spot between beats' bug (so-loi.md #3).
     Fast moves inside a dash or a throw are fine; only teleports may jump.
-    A small vertical snap (startle hop, <= hop_limit) is an Animate hard key, allowed."""
+    A small vertical snap (startle hop, <= hop_limit) is an Animate hard key, allowed.
+    A grunt or face change that starts or stops in the middle of a run is not a hand-over."""
     problems = []
     if tuple(scene.layer_order) != LAYER_ORDER:
         problems.append(f"thứ tự lớp sai: {scene.layer_order}")
@@ -120,6 +121,8 @@ def check_scene(scene: "Scene", jump_limit: float = 0.2, hop_limit: float = 0.3)
         bounds = sorted({b for a in actor.actions for b in (a.start, a.end)
                          if dt <= b < scene.duration})
         for tb in bounds:
+            if any(getattr(a, "dx", 0) and a.start < tb - dt and tb + dt < a.end for a in actor.actions):
+                continue
             before, after = actor.state_at(tb - dt), actor.state_at(tb + 1e-6)
             jump, hop = abs(after.x - before.x), abs(after.y - before.y)
             if (jump > jump_limit or hop > hop_limit) and not actor.teleports_at(tb):

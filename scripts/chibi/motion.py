@@ -614,3 +614,49 @@ class SetPose(Action):
 
     def commit(self, st: State) -> State:
         return st.posed(**dict(self.pose))
+
+
+@dataclass(frozen=True)
+class Wear(Action):
+    """Change into another Look for good, no effect (soot on the face, one more ring on the
+    staff). Shapeshift is the version with a shimmer."""
+    look: Look | None = None
+
+    def commit(self, st: State) -> State:
+        return st.with_(look=self.look)
+
+
+@dataclass(frozen=True)
+class Place(Action):
+    """Cut to another spot between shots, no smoke (chase gags, new location)."""
+    x: float = 0.0
+    facing: int = 1
+    teleport = True
+
+    def commit(self, st: State) -> State:
+        return st.with_(x=self.x, facing=self.facing, visible=True)
+
+
+RUN_CYCLE = 8 / S.FPS
+
+
+@dataclass(frozen=True)
+class Run(Action):
+    """Leaning run: quick bobs, a footstep per bob, optional extra sound (`rattle`) every other step."""
+    dx: float = 6.0
+    dur: float = 1.0
+    rattle: str = ""
+
+    def during(self, st: State, lt: float) -> State:
+        sway = math.sin(on_twos(lt) / RUN_CYCLE * math.tau)
+        lean = 12 if self.dx >= 0 else -12
+        return st.with_(x=st.x + self.dx * held_u(lt, self.dur), y=st.y - 0.14 * abs(sway), rot=st.rot + lean)
+
+    def commit(self, st: State) -> State:
+        return st.with_(x=st.x + self.dx)
+
+    def events(self, st: State) -> list[Event]:
+        k = max(1, int(self.dur / (RUN_CYCLE / 2)))
+        steps = [Event(self.start + i * RUN_CYCLE / 2, "sfx", "step") for i in range(k)]
+        extra = [Event(self.start + i * RUN_CYCLE, "sfx", self.rattle) for i in range(k // 2)] if self.rattle else []
+        return steps + extra + [Event(self.start, "fx", "dust", st.x, 0.0)]
